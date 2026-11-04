@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 const dir = new URL('../snippets/', import.meta.url)
-const NO_DECISION = /^\s*(\}|\};|\}\);|\}\)|\);|\)|\/>|>|<\/\w+>|return \()?$/
+const NO_DECISION = /^\s*(\}|\};|\}\);|\}\)|\);|\)|\];|\)\)\}|\/>|>|<\/\w+>|return \()?$/
 const bad = []
 for (const file of readdirSync(dir)) {
   const lines = readFileSync(new URL(file, dir), 'utf8').trimEnd().split('\n')

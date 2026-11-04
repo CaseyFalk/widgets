@@ -2,57 +2,68 @@ import { useState } from 'react'; //@a
 import './SignupForm.css'; //@a
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //@a
+const RULES = [ //@y
+  { label: 'At least 10 characters', test: (p: string) => p.length >= 10 }, //@y
+  { label: 'At least one number', test: (p: string) => /\d/.test(p) }, //@y
+  { label: 'At least one capital letter', test: (p: string) => /[A-Z]/.test(p) }, //@y
+  { label: 'At least one special character (!@#$%^&*)', test: (p: string) => /[!@#$%^&*]/.test(p) }, //@y
+];
 
 export function SignupForm() { //@a
   const [email, setEmail] = useState(''); //@a
-  const [agreed, setAgreed] = useState(false); //@a
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle'); //@a
+  const [password, setPassword] = useState(''); //@a
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle'); //@a
   const [error, setError] = useState<string | null>(null); //@a
 
   async function handleSubmit(e: React.FormEvent) { //@a
     e.preventDefault(); //@a
     if (!EMAIL_PATTERN.test(email)) return setError('Please enter a valid email address.'); //@y
-    if (!agreed) return setError('Please check the box to subscribe.'); //@y
+    if (!RULES.every((r) => r.test(password))) return setError('Please meet every password rule.'); //@y
 
     setError(null); //@a
-    setStatus('submitting'); //@y
+    setStatus('sending'); //@y
     try { //@a
-      const res = await fetch('/api/subscribe', { //@y
+      const res = await fetch('/api/accounts', { //@y
         method: 'POST', //@y
         headers: { 'Content-Type': 'application/json' }, //@a
-        body: JSON.stringify({ email }), //@a
+        body: JSON.stringify({ email, password }), //@y
       });
-      // Treat "already subscribed" as success so we don't reveal who's on the list. //@y
-      if (res.ok || res.status === 409) return setStatus('success'); //@a
-      throw new Error(`Unexpected status ${res.status}`); //@a
+      if (res.ok) return setStatus('done'); //@y
+      if (res.status !== 409) throw new Error(`Unexpected status ${res.status}`); //@a
+      setStatus('idle'); //@a
+      setError("We couldn't create your account. If you already have one, try signing in."); //@y
     } catch { //@a
       setStatus('idle'); //@a
       setError('Something went wrong.'); //@a
     }
   }
 
-  if (status === 'success') return <p className="signup-success">Thanks! Check your inbox to confirm.</p>; //@y
+  if (status === 'done') return <p className="signup-success">Check your inbox to confirm your account.</p>; //@y
 
   return (
     <form className="signup" onSubmit={handleSubmit} noValidate> //@a
-      <h3>Keep up with our latest posts.</h3> //@y
-      <div className="signup-row"> //@y
-        <input //@y
-          type="email" //@y
-          aria-label="Email address" //@a
-          placeholder="you@example.com" //@a
-          value={email} //@a
-          onChange={(e) => setEmail(e.target.value)} //@a
-        />
-        <button className="signup-button" disabled={status === 'submitting'}> //@y
-          {status === 'submitting' ? 'Subscribing…' : 'Subscribe'} //@y
-        </button>
+      <h3>Create your account</h3> //@y
+      <div className="signup-row"> //@a
+        <label> //@y
+          Email //@y
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /> //@y
+        </label>
+        <label> //@y
+          Password //@y
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /> //@y
+        </label>
       </div>
-      <label className="signup-consent"> //@y
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> //@y
-        Send me the monthly newsletter. //@y
-      </label>
+      <ul className="signup-rules"> //@y
+        {RULES.map((r) => ( //@y
+          <li key={r.label} className={r.test(password) ? 'met' : ''}> //@a
+            {r.test(password) ? '✓' : '○'} {r.label} //@y
+          </li>
+        ))}
+      </ul>
       {error && <p className="signup-error">{error}</p>} //@y
+      <button className="signup-button" disabled={status === 'sending'}> //@y
+        {status === 'sending' ? 'Creating account…' : 'Create account'} //@y
+      </button>
     </form>
   );
 }

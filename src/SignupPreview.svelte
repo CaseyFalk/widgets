@@ -5,8 +5,9 @@
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+  let name = $state('')
   let email = $state('')
-  let consent = $state(false)
+  let password = $state('')
   let error = $state('')
   let status = $state<'idle' | 'sending' | 'done'>('idle')
 
@@ -16,19 +17,21 @@
       .join('; '),
   )
 
-  // Fakes the network: the point is to show which behaviors were decided, not to subscribe anyone.
+  // Validation is real, using each level's rules. The network is faked: nothing leaves the page.
   function submit(e: SubmitEvent) {
     e.preventDefault()
-    if (spec.invalid && !EMAIL.test(email)) return (error = spec.invalid)
-    if (spec.consent && !consent) return (error = spec.consent.error)
+    if (spec.invalidEmail && !EMAIL.test(email)) return (error = spec.invalidEmail)
+    const failed = spec.rules.find((rule) => !rule.pattern.test(password))
+    if (failed) return (error = spec.rulesError ?? failed.message)
     error = ''
     status = 'sending'
     setTimeout(() => (status = 'done'), spec.loading ? 1000 : 300)
   }
 
   function reset() {
+    name = ''
     email = ''
-    consent = false
+    password = ''
     status = 'idle'
   }
 </script>
@@ -38,28 +41,48 @@
     <p class="success" role="status">{spec.success}</p>
     <button type="button" class="again" onclick={reset}>Try again</button>
   {:else}
-    <!-- Without a custom message, leave validation to the browser, as the AI-written versions would. -->
-    <form onsubmit={submit} novalidate={!!spec.invalid}>
+    <!-- Without a custom message, leave email validation to the browser, as the AI-written versions would. -->
+    <form onsubmit={submit} novalidate={!!spec.invalidEmail}>
       {#if spec.heading}<h3>{spec.heading}</h3>{/if}
       {#if spec.blurb}<p class="blurb">{spec.blurb}</p>{/if}
-      {#if spec.label}<label class="field-label" for="signup-email">{spec.label}</label>{/if}
-      <div class="row {spec.layout}">
-        <input
-          id="signup-email"
-          type="email"
-          required
-          aria-label={spec.label ? undefined : 'Email address'}
-          placeholder={spec.placeholder}
-          bind:value={email}
-        />
-        <button class="submit" disabled={status === 'sending'}>
-          {status === 'sending' && spec.loading ? spec.loading : spec.button}
-        </button>
+      <div class="fields {spec.layout}">
+        {#if spec.placeholders?.name}
+          <input type="text" required aria-label="Full name" placeholder={spec.placeholders.name} bind:value={name} />
+        {/if}
+        <label>
+          {#if spec.labels}<span class="field-label">{spec.labels.email}</span>{/if}
+          <input
+            type="email"
+            required={!spec.invalidEmail}
+            aria-label={spec.labels ? undefined : 'Email'}
+            placeholder={spec.placeholders?.email}
+            bind:value={email}
+          />
+        </label>
+        <label>
+          {#if spec.labels}<span class="field-label">{spec.labels.password}</span>{/if}
+          <input
+            type="password"
+            required={!spec.invalidEmail}
+            autocomplete="new-password"
+            aria-label={spec.labels ? undefined : 'Password'}
+            placeholder={spec.placeholders?.password}
+            bind:value={password}
+          />
+        </label>
       </div>
-      {#if spec.consent}
-        <label class="consent"><input type="checkbox" bind:checked={consent} /> {spec.consent.text}</label>
+      {#if spec.liveRules}
+        <ul class="rules" aria-live="polite">
+          {#each spec.rules as rule}
+            {@const met = rule.pattern.test(password)}
+            <li class:met>{met ? '✓' : '○'} {rule.message}</li>
+          {/each}
+        </ul>
       {/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
+      <button class="submit" disabled={status === 'sending'}>
+        {status === 'sending' && spec.loading ? spec.loading : spec.button}
+      </button>
     </form>
   {/if}
 </div>
@@ -67,8 +90,8 @@
 <style>
   .card {
     width: 100%;
-    max-width: 380px;
-    padding: 14px;
+    max-width: 520px;
+    padding: 12px 14px;
     font-family: var(--font);
     background: var(--card-bg);
     border: var(--card-border);
@@ -76,43 +99,67 @@
     color: #2d2d2d;
   }
   h3 {
-    margin: 0 0 4px;
+    margin: 0 0 6px;
     font-size: 16px;
     line-height: 1.25;
   }
   .blurb {
-    margin: 0 0 10px;
+    margin: -3px 0 6px;
     font-size: 13px;
     color: #6b7280;
   }
-  .field-label {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  h3 + .row {
-    margin-top: 8px;
-  }
-  .row {
+  .fields {
     display: flex;
-    gap: 6px;
+    gap: 6px 8px;
   }
-  .row.stacked {
+  .fields.stacked {
     flex-direction: column;
   }
-  input[type='email'] {
+  label {
     flex: 1;
     min-width: 0;
-    padding: 8px 10px;
+    display: block;
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    padding: 6px 9px;
     font: inherit;
     font-size: 14px;
-    border: 1px solid #d1d5db;
+    border: 1px solid #8a8a8a;
     border-radius: var(--radius);
     background: #fff;
   }
+  .rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5f5f5f;
+  }
+  .rules li.met {
+    color: #17703a;
+    font-weight: 600;
+  }
+  .error {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 15px;
+    color: #c43238;
+  }
   .submit {
-    padding: 8px 14px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px 14px;
     font: inherit;
     font-size: 14px;
     font-weight: 700;
@@ -122,23 +169,10 @@
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
-    white-space: nowrap;
   }
   .submit:disabled {
     opacity: 0.7;
     cursor: progress;
-  }
-  .consent {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    margin-top: 8px;
-    font-size: 12px;
-  }
-  .error {
-    margin: 6px 0 0;
-    font-size: 12px;
-    color: #c43238;
   }
   .success {
     margin: 0 0 6px;
@@ -149,10 +183,15 @@
     padding: 0;
     font: inherit;
     font-size: 12px;
-    color: #6b7280;
+    color: #5f5f5f;
     background: none;
     border: none;
     text-decoration: underline;
     cursor: pointer;
+  }
+  @media (max-width: 480px) {
+    .rules {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

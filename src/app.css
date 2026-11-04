@@ -9,7 +9,6 @@
   --checker: #f3f3f3;
   --you: #fd4d57;
   --ai: #3295bd;
-  --fw: #a5488b;
 
   /* Spin uses urw-din (Adobe Fonts); Barlow is a free stand-in. */
   font-family: 'Barlow', 'DIN Alternate', system-ui, sans-serif;

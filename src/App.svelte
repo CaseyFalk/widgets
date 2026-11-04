@@ -97,7 +97,7 @@
     </div>
 
     <div class="panel">
-      <h2>Result <span class="hint">try it</span></h2>
+      <h2>Result</h2>
       <div class="result-body">
         <div class="stack canvas">
           {#key index}
@@ -206,7 +206,7 @@
     --gap: 12px;
     display: flex;
     gap: var(--gap);
-    height: 400px;
+    height: 384px;
     container-type: inline-size;
   }
   /* Sized with flex-basis, not flex-grow: grow would add the panels' padding on top and skew 80/20. */
@@ -284,7 +284,7 @@
   /* Fixed height fits the tallest form (Goal) so the layout doesn't shift between levels. */
   .result-body {
     display: grid;
-    height: 180px;
+    height: 270px;
   }
   .panel {
     display: flex;
@@ -392,7 +392,7 @@
   }
 
   .canvas {
-    padding: 12px;
+    padding: 8px;
     background: repeating-conic-gradient(var(--checker) 0 25%, transparent 0 50%) 0 0 / 14px 14px;
   }
   .centered {
@@ -404,7 +404,7 @@
     /* Same flip, stacked: the small side becomes a short strip instead of a narrow column. */
     .inputs {
       flex-direction: column;
-      height: 380px;
+      height: 320px;
     }
     .flip .stack {
       width: auto;
@@ -412,11 +412,9 @@
     .flip:not(.open) .stack {
       mask-image: linear-gradient(to bottom, #000 10%, transparent 90%);
     }
+    /* The form is taller on phones: its rules stack. */
     .result-body {
-      height: auto;
-    }
-    .result-body .canvas {
-      min-height: 200px;
+      height: 330px;
     }
   }
 </style>
