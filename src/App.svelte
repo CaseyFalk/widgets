@@ -16,7 +16,7 @@
   const files = $derived(
     level.files.map((file) => {
       const { code, owners } = parseSnippet(file.code)
-      return { name: file.name, owners, html: Prism.highlight(code, Prism.languages[file.lang], file.lang) }
+      return { name: file.name, owners, html: Prism.highlight(code, Prism.languages.tsx, 'tsx') }
     }),
   )
   const allOwners = $derived(files.flatMap((file) => file.owners))
@@ -87,7 +87,6 @@
             <div class="layer" in:fade={{ duration: 200, delay: 100 }} out:fade={{ duration: 120 }}>
               <div class="code">
                 {#each files as file (file.name)}
-                  <div class="file-name">{file.name}</div>
                   <!-- Tints sit behind the code: Prism tokens can span lines, so its HTML can't be split per line. -->
                   <div class="code-inner">
                     <div class="tints" aria-hidden="true">
@@ -118,6 +117,24 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="panel gaps">
+    <h2>Gaps the AI filled <span class="hint">{level.gaps.length}</span></h2>
+    <div class="stack">
+      {#key index}
+        <ul class="layer" in:fade={{ duration: 200, delay: 100 }} out:fade={{ duration: 120 }}>
+          {#each level.gaps as gap (gap.label)}
+            <li>
+              <strong>{gap.label}:</strong>
+              {gap.fill}
+              {#if gap.forcedBy}<span class="forced">{gap.forcedBy}</span>{/if}
+            </li>
+          {/each}
+        </ul>
+      {/key}
+    </div>
+    <p class="gaps-note">Tagged items came from our instructions to the AI, not its own free choice.</p>
   </section>
 </main>
 
@@ -344,15 +361,6 @@
     background: #1d1f21;
     color: #ccc;
   }
-  /* Stays put when a long line scrolls the code sideways. */
-  .file-name {
-    position: sticky;
-    left: 0;
-    width: max-content;
-    padding: 8px 10px 0;
-    font: 700 11px ui-monospace, monospace;
-    color: #fff;
-  }
   .code-inner {
     --line: 17px;
     position: relative;
@@ -413,6 +421,38 @@
   .canvas {
     padding: 8px;
     background: repeating-conic-gradient(var(--checker) 0 25%, transparent 0 50%) 0 0 / 14px 14px;
+  }
+  /* Fixed so the embed's height doesn't change between levels; scrolls on narrow screens. */
+  .gaps {
+    height: 372px;
+  }
+  .gaps .stack {
+    flex: 1;
+    min-height: 0;
+  }
+  .gaps ul {
+    display: block;
+    margin: 0;
+    padding: 0 0 0 16px;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .gaps li {
+    margin-bottom: 4px;
+  }
+  .forced {
+    margin-left: 2px;
+    padding: 0 5px;
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--muted);
+    border: 1px solid var(--control);
+  }
+  .gaps-note {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
   }
   iframe {
     display: block;
