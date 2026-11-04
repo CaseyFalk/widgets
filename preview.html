@@ -1,0 +1,345 @@
+<!doctype html>
+<!-- Mock of a spin.atomicobject.com single post, for previewing the embed in context.
+     Type/colors/widths come from the live theme (wp-content/themes/spin/style.css).
+     urw-din (Adobe Fonts) is swapped for Barlow. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;700&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Blog Preview – Levels of Control</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: #4a4a4a;
+        font-family: 'Barlow', sans-serif;
+      }
+      a {
+        color: #4a4a4a;
+      }
+      a:hover {
+        color: #f0595c;
+      }
+
+      /* --- site header --- */
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 40px;
+        border-bottom: 1px solid #e5e5e5;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        color: #2d2d2d;
+      }
+      .logo::before {
+        content: '';
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fd4d57;
+      }
+      .site-header nav {
+        display: flex;
+        gap: 22px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .site-header nav a {
+        text-decoration: none;
+      }
+      .back {
+        display: block;
+        padding: 18px 40px;
+        font-size: 13px;
+        text-decoration: none;
+        color: #979797;
+      }
+
+      /* --- single post layout: summary | 700px column | categories --- */
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 700px) 1fr;
+        gap: 50px;
+        padding: 0 40px;
+      }
+      .side {
+        padding-top: 560px;
+        font-size: 13px;
+      }
+      .side h4 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .side ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        line-height: 2;
+      }
+      .side a {
+        text-decoration: none;
+      }
+      .summary {
+        justify-self: end;
+        width: 180px;
+      }
+      .cats {
+        width: 180px;
+      }
+
+      .category {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 30px;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      h1 {
+        margin: 20px 0 0;
+        padding: 10px 0 20px;
+        font-family: 'Merriweather', serif;
+        font-size: 40px;
+        line-height: 1.25;
+        color: #2d2d2d;
+      }
+      .meta {
+        font-size: 11px;
+        line-height: 30px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #979797;
+      }
+      .meta a {
+        color: #979797;
+        text-decoration: none;
+      }
+      .hero {
+        height: 400px;
+        margin: 20px 0 60px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #2d2d2d, #5a4a4c 60%, #fd4d57);
+        color: rgb(255 255 255 / 0.6);
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .entry-content h2 {
+        margin: 0;
+        padding: 10px 0 5px;
+        font-size: 16px;
+        line-height: 20px;
+        font-weight: 700;
+      }
+      .entry-content p {
+        margin: 0;
+        padding-bottom: 15px;
+        font-family: 'Merriweather', serif;
+        font-size: 13px;
+        font-weight: 300;
+        line-height: 22px;
+      }
+      .entry-content iframe {
+        display: block;
+        width: 100%;
+        border: 0;
+        margin: 10px 0 25px;
+      }
+      .tags {
+        padding: 20px 0;
+        font-size: 13px;
+        color: #979797;
+      }
+      .author {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin: 20px 0 60px;
+        padding: 20px 0;
+        border-top: 1px solid #e5e5e5;
+        border-bottom: 1px solid #e5e5e5;
+      }
+      .avatar {
+        flex: none;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #d9d9d9;
+      }
+      .author strong {
+        display: block;
+        font-size: 16px;
+      }
+      .author p {
+        margin: 4px 0;
+        font-family: 'Merriweather', serif;
+        font-size: 13px;
+        font-weight: 300;
+      }
+
+      .footer {
+        padding: 60px 40px;
+        background: #2d2d2d;
+        color: #fff;
+        text-align: center;
+      }
+      .footer h3 {
+        margin: 0 0 12px;
+        font-family: 'Merriweather', serif;
+        font-size: 28px;
+      }
+      .footer p {
+        max-width: 520px;
+        margin: 0 auto 24px;
+        font-weight: 300;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .footer a {
+        display: inline-block;
+        padding: 10px 24px;
+        border: 2px solid #fff;
+        color: #fff;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+
+      @media (max-width: 1199px) {
+        .layout {
+          grid-template-columns: minmax(0, 700px);
+          justify-content: center;
+          padding: 0 20px;
+        }
+        .side {
+          display: none;
+        }
+      }
+      @media (max-width: 959px) {
+        .site-header nav {
+          display: none;
+        }
+        .site-header,
+        .back {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        .hero {
+          height: 220px;
+          margin-bottom: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="#">atomic object</a>
+      <nav>
+        <a href="#">Services</a><a href="#">Portfolio</a><a href="#">Team</a><a href="#">Culture</a>
+        <a href="#">Build with AI</a><a href="#">We're Hiring</a><a href="#">Blog</a><a href="#">Contact</a>
+      </nav>
+    </header>
+    <a class="back" href="#">← Back to Blog Home</a>
+
+    <div class="layout">
+      <aside class="side summary">
+        <h4>Article summary</h4>
+        <ul>
+          <li><a href="#">Abstraction Is a Trade</a></li>
+          <li><a href="#">Try It Yourself</a></li>
+          <li><a href="#">Choosing Your Altitude</a></li>
+        </ul>
+      </aside>
+
+      <article>
+        <a class="category" href="#">Artificial Intelligence</a>
+        <h1>How Much Control Do You Give Away When You Prompt?</h1>
+        <div class="meta">by: <a href="#">Casey Falkowski</a> &nbsp;·&nbsp; November 4, 2026</div>
+        <div class="hero">Featured image</div>
+
+        <div class="entry-content">
+          <p>
+            Every time I ask an AI assistant to write code for me, I'm making a trade. The less I say, the faster I get
+            something back, but every detail I leave out is a decision someone else makes for me.
+          </p>
+          <p>
+            That trade isn't new. We've been climbing abstraction ladders for decades. What's new is how far up the
+            ladder a single sentence can take you, and how easy it is to forget what you left behind on the way up.
+          </p>
+
+          <h2>Abstraction Is a Trade</h2>
+          <p>
+            To make this concrete, let's take something every blog has: a newsletter signup form. Drag the slider below
+            to move from a one-line goal down to a prompt that spells out a React component, and try the form at each level to see which
+            decisions you made and which the AI made for you.
+          </p>
+
+          <!-- This is the exact embed you'd paste into WordPress (Custom HTML block). -->
+          <iframe src="./index.html" height="730" title="Levels of control slider" loading="lazy"></iframe>
+
+          <h2>Choosing Your Altitude</h2>
+          <p>
+            None of these levels is the right one. A vague prompt is perfect for a throwaway prototype; hand-written code
+            is worth it when the details are the product. The skill is knowing which decisions matter enough that you
+            should be the one making them.
+          </p>
+          <p>Where on the slider do you usually find yourself, and is that where you'd choose to be?</p>
+        </div>
+
+        <div class="tags">Tags: <a href="#">artificial intelligence</a>, <a href="#">software development</a></div>
+
+        <div class="author">
+          <div class="avatar"></div>
+          <div>
+            <strong>Casey Falkowski</strong>
+            <p>Software Consultant &amp; Developer at Atomic Object.</p>
+            <a href="#">All Posts →</a>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side cats">
+        <h4>AI Category</h4>
+        <ul>
+          <li><a href="#">AI Software Development</a></li>
+          <li><a href="#">Prompt Engineering</a></li>
+          <li><a href="#">Developer Tools</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="footer">
+      <h3>Tell Us About Your Project</h3>
+      <p>
+        We'd love to talk with you about your next great software project. Fill out this form and we'll get back to you
+        within two business days.
+      </p>
+      <a href="#">Share Your Project</a>
+    </section>
+  </body>
+</html>

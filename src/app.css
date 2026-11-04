@@ -1,0 +1,37 @@
+/* Colors and type borrowed from the Spin blog theme so the embed feels native. */
+:root {
+  --text: #4a4a4a;
+  --muted: #6b6b6b; /* 5.1:1 on the page, 5.3:1 on panels */
+  --page: #fafafa;
+  --surface: #ffffff;
+  --line: #e5e5e5;
+  --control: #858585; /* 3.5:1 on the page: WCAG 1.4.11 for slider notches and track */
+  --checker: #f3f3f3;
+  --you: #fd4d57;
+  --ai: #3295bd;
+  --fw: #a5488b;
+
+  /* Spin uses urw-din (Adobe Fonts); Barlow is a free stand-in. */
+  font-family: 'Barlow', 'DIN Alternate', system-ui, sans-serif;
+  color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
