@@ -1,0 +1,269 @@
+.signup {
+  --pine: #17362f;
+  --pine-hover: #21493f;
+  --on-pine: #f3f6f1;
+  --on-pine-muted: #b9c9c1;
+  --mint: #a4e3b4;
+  --coral: #ffb7a8;
+  --ink: #18211e;
+  --ink-muted: #56625d;
+  --line: #7d8884;
+  --focus: #1f7a63;
+  --error: #b3261e;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  width: 100%;
+  max-width: 628px;
+  min-height: 254px;
+  margin-inline: auto;
+  background: #fff;
+  color: var(--ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.signup *,
+.signup *::before,
+.signup *::after {
+  box-sizing: inherit;
+}
+
+.signup__title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 27px;
+  letter-spacing: -0.015em;
+  outline: none;
+}
+
+/* Password rules panel */
+
+.signup__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  background: var(--pine);
+  color: var(--on-pine);
+}
+
+.signup__rules-title {
+  margin: 0 0 8px;
+  color: var(--on-pine-muted);
+  font-size: 12px;
+}
+
+.signup__rules {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signup__rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--on-pine);
+}
+
+.signup__rule svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--on-pine-muted);
+}
+
+.signup__rule.is-met svg {
+  color: var(--mint);
+}
+
+.signup__rule.is-missing,
+.signup__rule.is-missing svg {
+  color: var(--coral);
+}
+
+.signup__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Form. Each message row keeps its height while empty, so nothing moves when errors appear. */
+
+.signup__form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px 22px 12px;
+}
+
+.signup__field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.signup__field input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.signup__field input:focus {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.signup__field input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.signup__field input[aria-invalid='true']:focus {
+  outline-color: var(--error);
+}
+
+.signup__password {
+  position: relative;
+}
+
+.signup__password input {
+  padding-right: 58px;
+}
+
+.signup__toggle {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 50px;
+  height: 30px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--focus);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signup__toggle:hover {
+  background: #e9f1ed;
+}
+
+.signup__toggle:focus-visible,
+.signup__submit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.signup__toggle:focus-visible {
+  outline-offset: 0;
+}
+
+.signup__error {
+  min-height: 16px;
+  margin: 2px 0 6px;
+  color: var(--error);
+  font-size: 12px;
+}
+
+.signup__error--form {
+  margin: 4px 0 0;
+}
+
+.signup__submit {
+  flex: none;
+  height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--pine);
+  color: var(--on-pine);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signup__submit:hover {
+  background: var(--pine-hover);
+}
+
+.signup__submit[aria-disabled='true'] {
+  background: #5d7169;
+  cursor: progress;
+}
+
+/* Confirmation */
+
+.signup--done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: var(--pine);
+  color: var(--on-pine);
+  text-align: center;
+}
+
+.signup__done-icon {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  color: var(--mint);
+}
+
+.signup__done-icon svg {
+  display: block;
+}
+
+.signup__done-email {
+  width: 100%;
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: var(--on-pine-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Below the intended area, stack the panel above the form. */
+
+@media (max-width: 500px) {
+  .signup {
+    grid-template-columns: 1fr;
+  }
+
+  .signup__panel {
+    gap: 12px;
+  }
+
+  /* 16px stops iOS Safari zooming in on focus. */
+  .signup__field input {
+    font-size: 16px;
+  }
+}

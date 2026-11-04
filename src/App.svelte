@@ -7,16 +7,21 @@
   import 'prismjs/themes/prism-tomorrow.css'
   import { LEVELS } from './levels'
   import { parseSnippet } from './snippet'
-  import SignupPreview from './SignupPreview.svelte'
 
   let index = $state(0)
   let open = $state<'prompt' | 'code'>('prompt')
+  let resets = $state(0)
 
   const level = $derived(LEVELS[index])
-  const snippet = $derived(parseSnippet(level.code))
-  const highlighted = $derived(Prism.highlight(snippet.code, Prism.languages.tsx, 'tsx'))
-  const yourLines = $derived(snippet.owners.filter((o) => o === 'you').length)
-  const aiLines = $derived(snippet.owners.filter((o) => o === 'ai').length)
+  const files = $derived(
+    level.files.map((file) => {
+      const { code, owners } = parseSnippet(file.code)
+      return { name: file.name, owners, html: Prism.highlight(code, Prism.languages[file.lang], file.lang) }
+    }),
+  )
+  const allOwners = $derived(files.flatMap((file) => file.owners))
+  const yourLines = $derived(allOwners.filter((o) => o === 'you').length)
+  const aiLines = $derived(allOwners.filter((o) => o === 'ai').length)
   const words = $derived(level.prompt.trim().split(/\s+/).length)
 </script>
 
@@ -70,22 +75,27 @@
           <button class="flip-toggle" aria-expanded={open === 'code'} onclick={() => (open = 'code')}>
             The AI’s code
           </button>
-          <span class="hint key">
-            <span class="swatch you"></span>From your prompt: {yourLines}
-            <span class="swatch ai"></span>AI’s decisions: {aiLines}
-          </span>
+          {#if yourLines + aiLines > 0}
+            <span class="hint key">
+              <span class="swatch you"></span>From your prompt: {yourLines}
+              <span class="swatch ai"></span>AI’s decisions: {aiLines}
+            </span>
+          {/if}
         </h2>
         <div class="stack" inert={open !== 'code'}>
           {#key index}
             <div class="layer" in:fade={{ duration: 200, delay: 100 }} out:fade={{ duration: 120 }}>
               <div class="code">
-                <!-- Tints sit behind the code: Prism tokens can span lines, so its HTML can't be split per line. -->
-                <div class="code-inner">
-                  <div class="tints" aria-hidden="true">
-                    {#each snippet.owners as owner}<span class={owner}></span>{/each}
+                {#each files as file (file.name)}
+                  <div class="file-name">{file.name}</div>
+                  <!-- Tints sit behind the code: Prism tokens can span lines, so its HTML can't be split per line. -->
+                  <div class="code-inner">
+                    <div class="tints" aria-hidden="true">
+                      {#each file.owners as owner}<span class={owner}></span>{/each}
+                    </div>
+                    <pre><code>{@html file.html}</code></pre>
                   </div>
-                  <pre><code>{@html highlighted}</code></pre>
-                </div>
+                {/each}
               </div>
             </div>
           {/key}
@@ -97,12 +107,12 @@
     </div>
 
     <div class="panel">
-      <h2>Result</h2>
+      <h2>Result <button class="hint reset" onclick={() => resets++}>Reset form</button></h2>
       <div class="result-body">
         <div class="stack canvas">
-          {#key index}
-            <div class="layer centered" in:fade={{ duration: 200, delay: 100 }} out:fade={{ duration: 120 }}>
-              <SignupPreview spec={level.form} />
+          {#key `${index}-${resets}`}
+            <div class="layer" in:fade={{ duration: 200, delay: 100 }} out:fade={{ duration: 120 }}>
+              <iframe src="./results/{level.result}/index.html" title="Form the AI built from this prompt"></iframe>
             </div>
           {/key}
         </div>
@@ -334,6 +344,15 @@
     background: #1d1f21;
     color: #ccc;
   }
+  /* Stays put when a long line scrolls the code sideways. */
+  .file-name {
+    position: sticky;
+    left: 0;
+    width: max-content;
+    padding: 8px 10px 0;
+    font: 700 11px ui-monospace, monospace;
+    color: #fff;
+  }
   .code-inner {
     --line: 17px;
     position: relative;
@@ -395,9 +414,22 @@
     padding: 8px;
     background: repeating-conic-gradient(var(--checker) 0 25%, transparent 0 50%) 0 0 / 14px 14px;
   }
-  .centered {
-    justify-content: center;
-    align-items: center;
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .reset {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   @media (max-width: 560px) {
