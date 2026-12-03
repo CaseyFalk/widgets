@@ -55,7 +55,9 @@ export default defineConfig({
         await build({
           configFile: false,
           logLevel: 'warn',
-          plugins: [svelte()],
+          // Never Svelte's dev output, which the editor's dev server would otherwise get here: Node runs the result
+          // with Svelte's production code, and the two don't go together.
+          plugins: [svelte({ compilerOptions: { dev: false } })],
           build: { ssr: true, outDir, rollupOptions: { input: PRERENDERED, output: { entryFileNames: '[name].mjs', chunkFileNames: '[name]-[hash].mjs' } } },
         })
         for (const page of Object.keys(PRERENDERED)) {

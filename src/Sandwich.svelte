@@ -62,6 +62,7 @@
   let over = $state(false) // the cursor is over the widget, anywhere but its buttons
   let w = $state(0)
   let h = $state(0)
+  let plate = $state<HTMLElement>()
   let tipHeight = $state(0)
 
   // A shrinking prompt starts like any other. From its second line, each whole line is smaller than the one above
@@ -531,7 +532,8 @@
       low += SLIDE * TILT * UNIT
     }
     const scale = Math.min(1.25, (h - 8) / (low - high), (room - 8) / (right - left))
-    return { layers: built, scale, x: room / 2 - ((left + right) / 2) * scale, y: h / 2 - ((high + low) / 2) * scale, room }
+    const y = h / 2 - ((high + low) / 2) * scale
+    return { layers: built, scale, x: room / 2 - ((left + right) / 2) * scale, y, top: y + high * scale, room } // top: of the whole sandwich, pulled apart
   })
   // The sandwich is pulled apart for as long as the cursor is anywhere over the widget but the buttons at the
   // bottom, or a layer has keyboard focus. It never changes shape after that: the layer being pointed
@@ -549,7 +551,21 @@
     return list
   })
   const itemOf = $derived(sandwiches[selected].layers.map((layer) => items.findIndex((item) => item.name === layer.name)))
-  const open = $derived(over || active !== null)
+  // In a narrow embed, as on a phone, it is always pulled apart: there is no hover there to open it, and a tap
+  // should land on the layer it was aimed at, not on wherever that layer is once the sandwich has opened. Each
+  // sandwich is first drawn closed, though, and opens half a second later, so that it is seen to come apart: when the
+  // widget first appears, and again every time another sandwich is chosen.
+  const CLOSED = 500 // how long it stays closed first, in ms
+  let apart = $state(false)
+  const drawn = $derived(w > 0)
+  $effect(() => {
+    selected
+    if (!drawn) return
+    apart = false
+    const wait = setTimeout(() => (apart = true), CLOSED)
+    return () => clearTimeout(wait)
+  })
+  const open = $derived((!still && !beside && apart) || over || active !== null)
   const track = (e: PointerEvent) => (over = !(e.target as Element).closest('.choices'))
   const slide = (i: number) => (active === itemOf[i] ? `${SLIDE * 0.866 * UNIT}px, ${SLIDE * TILT * UNIT}px` : '0, 0')
 
@@ -567,15 +583,10 @@
       .map((layer) => `M${stack.x + (layer.tipX + SLIDE * 0.866 * UNIT) * stack.scale} ${stack.y + (layer.tipY - layer.lift + SLIDE * TILT * UNIT) * stack.scale}${end}`)
       .join('')
   })
-  // In a narrow embed there is no room for the list, and a tooltip over the sandwich does its job.
-  const tip = $derived.by(() => {
-    if (active === null || beside) return null
-    const layer = stack.layers[items[active].layers[0]]
-    const middle = stack.y + (layer.middleY - layer.lift) * stack.scale
-    // Under a layer in the top half, and over one in the bottom.
-    const top = middle < h / 2 ? middle + 40 * stack.scale : middle - 40 * stack.scale - tipHeight
-    return { item: items[active], left: (w - Math.min(TIP, w)) / 2, top: Math.max(0, Math.min(top, h - tipHeight)) }
-  })
+  // In a narrow embed there is no room for the list, and a card does its job: sitting just above the sandwich, where
+  // it covers the prompt and not the layers, unless it is too tall to fit between there and the top of the widget.
+  // A tap has no hover to end, so it has a button to close it.
+  const tip = $derived(active === null || beside ? null : { item: items[active], top: Math.max(8 - (plate?.offsetTop ?? 0), stack.top - 8 - tipHeight) })
 </script>
 
 <!-- A finger has no hover to end, so after a tap the sandwich stays open. -->
@@ -589,7 +600,7 @@
   {:else}
     <p class="prompt">“{prompt}”</p>
   {/if}
-  <div class="plate" bind:clientWidth={w} bind:clientHeight={h}>
+  <div class="plate" bind:this={plate} bind:clientWidth={w} bind:clientHeight={h}>
     {#if w}
       {#key selected}
         <svg
@@ -670,7 +681,7 @@
         </div>
       {/if}
       {#if tip}
-        <div class="tip" id="tip" role="tooltip" bind:offsetHeight={tipHeight} style="left: {tip.left}px; top: {tip.top}px; width: {Math.min(TIP, w)}px">
+        <div class="tip" id="tip" role="tooltip" bind:offsetHeight={tipHeight} style="top: {tip.top}px">
           <strong>{tip.item.name}</strong>
           {#if tip.item.decisions.length}
             <ul>
@@ -679,6 +690,9 @@
               {/each}
             </ul>
           {/if}
+          <button aria-label="Close" onclick={() => (active = null)}>
+            <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M8 8l16 16M24 8L8 24" /></svg>
+          </button>
         </div>
       {/if}
     {/if}
@@ -706,6 +720,7 @@
     --border: #e5e5e5;
     --primary: #fd4d57;
 
+    position: relative; /* what the plate's distance from the top is measured from (see `tip`) */
     display: grid;
     grid-template-rows: auto 1fr auto; /* the prompt, the sandwich, the buttons */
     gap: 8px;
@@ -793,8 +808,12 @@
   /* The design system's card surface, as on the outcomes widget's tooltip. */
   .tip {
     position: absolute;
+    left: 50%;
+    z-index: 1;
+    translate: -50%;
     box-sizing: border-box;
-    padding: 12px 14px;
+    width: min(320px, 100%);
+    padding: 12px 44px 12px 14px; /* room on the right for the close button */
     border: 1px solid var(--border);
     background: var(--card);
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
@@ -820,6 +839,40 @@
   }
   .tip li::marker {
     color: var(--primary);
+  }
+  /* An icon-only button, as on the outcomes widget's card: no border, the icon turning red on hover. The card lets
+     the pointer through to the sandwich; its button doesn't. */
+  .tip button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--heading);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 200ms;
+  }
+  .tip button:hover {
+    color: var(--primary);
+  }
+  .tip button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+  .tip button svg {
+    position: static; /* not the sandwich's drawing, which the rule for that would make it */
+    width: 18px;
+    height: 18px;
+    animation: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
   }
   /* The line from a layer to its name. */
   .link {
@@ -901,7 +954,7 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  button {
+  .choices button {
     position: relative;
     isolation: isolate;
     flex: 1 0 auto; /* share the row, but wrap to a second one before a label is cut off */
@@ -920,7 +973,7 @@
     cursor: pointer;
     transition: color 200ms;
   }
-  button::before {
+  .choices button::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -930,15 +983,15 @@
     transform-origin: left;
     transition: transform 200ms;
   }
-  button:hover,
-  button[aria-pressed='true'] {
+  .choices button:hover,
+  .choices button[aria-pressed='true'] {
     color: var(--background);
   }
-  button:hover::before,
-  button[aria-pressed='true']::before {
+  .choices button:hover::before,
+  .choices button[aria-pressed='true']::before {
     transform: scaleX(1);
   }
-  button:focus-visible {
+  .choices button:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }

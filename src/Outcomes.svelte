@@ -160,6 +160,9 @@
   // A short prompt leaves its column empty to its right. The arrows start that far left of the drawing, at the
   // prompt's edge, not the column's.
   let promptWidth = $state(0)
+  // On a phone the prompt may break at any space, not only where the caller chose, so that its column is one word
+  // wide and the drawing has the rest (see the narrow layout in the styles).
+  const narrow = $derived(mainWidth > 0 && mainWidth <= 480)
   const lead = $derived(w && promptWidth ? Math.max(0, inner - w - promptWidth) : 0)
   const roomy = $derived(inner >= 580) // room for the 292px picture and a readable column of text beside it
   const TIP = $derived(Math.min(inner, roomy ? 604 : 292)) // the card's width, in px: never wider than the widget
@@ -211,6 +214,29 @@
     const cut = spaces.sort((a, b) => Math.abs(a - label.length / 2) - Math.abs(b - label.length / 2))[0]
     return cut === undefined ? [label] : [label.slice(0, cut), label.slice(cut + 1)]
   }
+  // On a phone the labels are narrower, on as many lines of about 16 letters as that takes, each line about as long
+  // as the others.
+  const wrapped = (label: string) => {
+    const count = Math.ceil(label.length / 16)
+    const lines = ['']
+    for (const word of label.split(' ')) {
+      const line = lines[lines.length - 1]
+      if (line && lines.length < count && line.length + 1 + word.length / 2 > label.length / count) lines.push(word)
+      else lines[lines.length - 1] = line ? `${line} ${word}` : word
+    }
+    return lines
+  }
+  // Where a wall's label goes: just past its corner, above it or below. On a phone the corners are close enough
+  // together that two labels on the same side would run into each other, so the first two, whose corners are the
+  // furthest out, are moved further out still, and a label above ends at its corner however many lines it has.
+  const labelled = $derived(
+    walls.map((wall, k) => {
+      const lines = narrow ? wrapped(wall.label) : halves(wall.label)
+      const leading = narrow ? 13 : 15
+      const out = narrow ? (k < 2 ? 26 : 14) : 14 // from the corner to the nearest line
+      return { ...wall, lines, leading, y: wall.y + (wall.up ? -out - (lines.length - 1) * leading : out + 10) }
+    }),
+  )
   const arrows = $derived(
     outcomes.map(([fx, fy, waves, size, around]) => {
       const x = fx * w + lead // measured from where the arrows start
@@ -250,7 +276,7 @@
 <main class:ring bind:this={main} bind:clientWidth={mainWidth}>
   <h2>{heading}</h2>
 
-  <p class="prompt" bind:clientWidth={promptWidth}>“{prompt}”</p>
+  <p class="prompt" bind:clientWidth={promptWidth}>“{narrow ? prompt.replaceAll('\u00a0', ' ') : prompt}”</p>
 
   <div class="field" bind:clientWidth={w} bind:clientHeight={h}>
     {#if !ring}
@@ -301,11 +327,12 @@
           {/each}
           <!-- A wall is not drawn, only named: its step is written just past the corner it makes. It appears a moment
                before the arrow gets there. -->
-          {#each walls as wall}
+          {#each labelled as wall}
             <g class="wall" style="--at: {wall.at * BOUNCED}ms">
-              <!-- Drawn text doesn't wrap by itself, so the label is two lines, broken at the space nearest its middle. -->
-              <text x={wall.x} y={wall.y + (wall.up ? -29 : 24)}>
-                {#each halves(wall.label) as line, n}<tspan x={wall.x} dy={n * 15}>{line}</tspan>{/each}
+              <!-- Drawn text doesn't wrap by itself, so the label is broken into lines here: in two at the space
+                   nearest its middle, or into more and narrower ones on a phone. -->
+              <text x={wall.x} y={wall.y}>
+                {#each wall.lines as line, n}<tspan x={wall.x} dy={n ? wall.leading : 0}>{line}</tspan>{/each}
               </text>
             </g>
           {/each}
@@ -440,7 +467,9 @@
     stroke: var(--blue);
     stroke-width: var(--line);
   }
-  .ring {
+  /* Only the drawn ring: <main> has this class too, in the ring telling, and would pass a blue stroke down to
+     everything drawn inside it, such as the sandwich on a card. */
+  path.ring {
     stroke-width: var(--line);
     stroke-linejoin: round; /* the outline is many short segments */
     fill: var(--light-blue);
@@ -529,12 +558,11 @@
       stroke-dashoffset: 1;
     }
   }
+  /* Nothing in the drawing animates, whatever a rule above or below gives it: with only their durations cut to
+     nothing (app.css), the Xs and the walls' labels would still wait out their delays before showing. */
   @media (prefers-reduced-motion: reduce) {
-    .going .arrow,
-    .going .head,
-    .going .x,
-    .going .wall {
-      animation: none;
+    .arrows.going :global(*) {
+      animation: none !important;
     }
   }
   .wall {
@@ -552,6 +580,30 @@
   }
   .going .wall {
     animation: appear 250ms cubic-bezier(0, 0, 0.2, 1) calc(var(--at) - 350ms) both;
+  }
+  /* A narrow embed, as on a phone. The prompt is smaller and one word wide (see `narrow`), and its column is no
+     longer held open, so the drawing gets most of the width. The walls' labels are smaller, and laid out to keep
+     clear of each other (see `labelled`). */
+  @media (max-width: 480px) {
+    main {
+      padding: 20px 12px;
+    }
+    main::before {
+      width: 0;
+    }
+    h2 {
+      padding-inline: 0;
+      font-size: 10px;
+      line-height: 14px;
+      letter-spacing: 0.06em;
+    }
+    .prompt {
+      padding-right: 6px;
+      font-size: 13px;
+    }
+    .wall text {
+      font-size: 10px;
+    }
   }
   .hit {
     stroke: transparent;

@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- Dev-only WYSIWYG editor for the blog post draft: `npm run dev`, then open /editor.html.
      The draft lives in blog-post.txt (WordPress text-editor markup), loaded and autosaved through
-     the /__post middleware in vite.config.ts. Widgets appear in that markup only as
-     <div data-widget="id"></div> placeholders.
+     the /__post middleware in vite.config.ts. Widgets appear in that markup as
+     <iframe>s of the hosted widget (see HOSTED below), which the editor shows as the local build instead.
      Self-check of the markup round trip: open /editor.html#test and read the tab title. -->
 <html lang="en">
   <head>
@@ -520,23 +520,24 @@
       const WIDGETS = {
         languages: { title: 'Levels of programming abstraction', src: './built/languages.html', height: 522 },
         'levels-of-control': { title: 'Levels of control slider', src: './built/index.html', height: 1239 },
-        conversation: { title: "A developer's conversation with Claude", src: './built/conversation.html', height: 600 },
-        'conversation-sandwich': { title: 'A conversation with Claude about a sandwich', src: './built/conversation-sandwich.html', height: 600 },
-        'conversation-people': { title: 'A conversation between two people', src: './built/conversation-people.html', height: 300 },
+        conversation: { title: "A developer's conversation with Claude", alt: "Chat between a developer and Claude. The developer asks for account creation, Claude answers with a long, impenetrable essay on why it is hard, and the developer replies “Not reading that essay” and has it built anyway.", src: './built/conversation.html', height: 600 },
+        'conversation-sandwich': { title: 'A conversation with Claude about a sandwich', alt: "Chat between a person and Claude. The person asks for a sandwich, Claude answers with a long, impenetrable essay on why it is hard, and the person replies “Not reading that essay” and has it made anyway.", src: './built/conversation-sandwich.html', height: 600 },
+        'conversation-people': { title: 'A conversation between two people', alt: "Chat between two people. One asks for account creation, the other pushes back that it is prohibitively expensive right now, and they agree to revisit it next sprint.", src: './built/conversation-people.html', height: 300 },
         'conversation-people-sandwich': { title: 'A conversation between two people about a sandwich', src: './built/conversation-people-sandwich.html', height: 300 },
         blocks: { title: 'What an implementation is made of', src: './built/blocks.html', height: 520 },
-        sandwich: { title: 'Many ways to make a sandwich', src: './built/sandwich.html', height: 520 },
-        pbj: { title: 'Many ways to make a PB&J', src: './built/pbj.html', height: 520 },
-        'pbj-detailed': { title: 'Many ways to make a very specific PB&J', src: './built/pbj-detailed.html', height: 520 },
-        'pbj-exhaustive': { title: 'One exhaustively specified PB&J', src: './built/pbj-exhaustive.html', height: 520 },
-        ingredients: { title: 'Table of ingredients', src: './built/ingredients.html', height: 468 },
-        account: { title: 'What account creation is made of', src: './built/account.html', height: 520 },
-        'outcomes-sandwich': { title: 'Prompt to sandwiches', src: './built/outcomes-sandwich.html', height: 300 },
-        outcomes: { title: 'Prompt to outcomes', src: './built/outcomes.html', height: 300 },
-        peek: { title: 'Claude peering round a wall', src: './built/peek.html', height: 220 },
-        'prompt-errors': { title: 'A prompt with errors', src: './built/prompt-errors.html', height: 124 },
-        'outcome-single': { title: 'Prompt to one outcome', src: './built/outcome-single.html', height: 300 },
-        'outcome-single-sandwich': { title: 'Prompt to one sandwich', src: './built/outcome-single-sandwich.html', height: 300 },
+        sandwich: { title: 'Many ways to make a sandwich', alt: "Five sandwiches all made from the prompt “Make a sandwich”: a club, a toast sandwich, a grilled cheese, a bánh mì and an olive burger. Each can be pulled apart layer by layer to show the decisions nobody asked for.", src: './built/sandwich.html', height: 520 },
+        pbj: { title: 'Many ways to make a PB&J', alt: "Three sandwiches all made from the prompt “Make a PB&J”, each pulled apart layer by layer. All are PB&Js, but they differ in bread, spreads, cut and number of slices.", src: './built/pbj.html', height: 520 },
+        'pbj-detailed': { title: 'Many ways to make a very specific PB&J', alt: "Three sandwiches all made from a more specific PB&J prompt. Each has smooth peanut butter, Concord grape jelly and a diagonal cut, and they still differ in everything the prompt left out.", src: './built/pbj-detailed.html', height: 520 },
+        'pbj-exhaustive': { title: 'One exhaustively specified PB&J', alt: "A single PB&J made from an exhaustive prompt, far too long to read, that settles every detail. Only one sandwich fits it.", src: './built/pbj-exhaustive.html', height: 520 },
+        ingredients: { title: 'Table of ingredients', alt: "Table giving a precise definition of each PB&J ingredient: white bread, peanut butter and jelly.", src: './built/ingredients.html', height: 468 },
+        account: { title: 'What account creation is made of', alt: "Account creation pulled apart like a sandwich into its layers: styling and layout, form components, auth management, account details and storage.", src: './built/account.html', height: 520 },
+        'outcomes-sandwich': { title: 'Prompt to sandwiches', alt: "Diagram: five arrows wander from the prompt “Make a sandwich” to five different sandwiches, each shaped by decisions the machine made unasked. No arrow reaches the desired sandwich.", src: './built/outcomes-sandwich.html', height: 300 },
+        outcomes: { title: 'Prompt to outcomes', alt: "Diagram: five arrows wander from the prompt “Implement account creation” to five different AI implementations, each shaped by decisions the AI made unasked. No arrow reaches the desired implementation.", src: './built/outcomes.html', height: 300 },
+        // aspect: the widget is one drawing that scales with its width, so its frame keeps that shape instead of a height.
+        peek: { title: 'Claude peering round a wall', alt: "Claude's mascot peering out from behind a brick wall.", src: './built/peek.html', height: 220, aspect: '700 / 220' },
+        'prompt-errors': { title: 'A prompt with errors', alt: "The prompt “Implement account creation” with every word underlined as an error, the way an editor flags broken code: “how?”, “what is an account??”, “please elaborate???”", src: './built/prompt-errors.html', height: 124 },
+        'outcome-single': { title: 'Prompt to one outcome', alt: "Diagram: an arrow travels from the prompt “Implement account creation” to a single implementation. Each decision the developer makes along the way steers it back on course, and the space of possible implementations closes in around that one outcome.", src: './built/outcome-single.html', height: 300 },
+        'outcome-single-sandwich': { title: 'Prompt to one sandwich', alt: "Diagram: an arrow travels from the prompt “Make a sandwich” to a single sandwich. Each decision made along the way steers it back on course, and the space of possible sandwiches closes in around that one outcome.", src: './built/outcome-single-sandwich.html', height: 300 },
       }
 
       const $ = (s) => document.querySelector(s)
@@ -572,6 +573,25 @@
         return `<${t}>\n${items.join('\n')}\n</${t}>`
       }
 
+      // In the markup a widget is a frame showing it where it is hosted (GitHub Pages, deployed from main by
+      // .github/workflows/deploy.yml), ready for WordPress. An unknown widget is a <div data-widget="id"></div>
+      // placeholder, which is also read back for a known one, as older drafts have them.
+      const HOSTED = 'https://caseyfalk.github.io/widgets/'
+      const hosted = (id) => HOSTED + WIDGETS[id].src.replace('./built/', '')
+      const frame = (id) =>
+        `<iframe src="${attr(hosted(id))}" ${WIDGETS[id].aspect ? '' : `height="${WIDGETS[id].height}" `}title="${attr(WIDGETS[id].alt ?? WIDGETS[id].title)}" loading="lazy" style="display: block; width: 100%; border: 0${WIDGETS[id].aspect ? `; aspect-ratio: ${WIDGETS[id].aspect}` : ''}"></iframe>`
+
+      // The widgets that are as tall as their content say how tall that is (see src/start.ts), and this, at the end
+      // of the markup, makes each one's frame that height where that is more than the height it was given: a frame
+      // only ever grows, as on a phone, and at full width keeps the height chosen for it. On one line, so WordPress
+      // doesn't break it into paragraphs.
+      const RESIZER = `<script>addEventListener('message', (e) => { if (e.origin !== '${new URL(HOSTED).origin}' || typeof e.data?.widgetHeight !== 'number') return; for (const f of document.querySelectorAll('iframe[height]')) if (f.contentWindow === e.source) f.style.height = Math.max(e.data.widgetHeight, f.getAttribute('height')) + 'px' })<\/script>`
+      // The same for the local builds this editor shows.
+      addEventListener('message', (e) => {
+        if (e.origin !== location.origin || typeof e.data?.widgetHeight !== 'number') return
+        for (const f of document.querySelectorAll('.widget iframe[height]')) if (f.contentWindow === e.source) f.style.height = Math.max(e.data.widgetHeight, f.getAttribute('height')) + 'px'
+      })
+
       function walk(root) {
         const out = []
         let run = ''
@@ -582,6 +602,13 @@
         }
         for (const n of root.childNodes) {
           const t = n.nodeType === 1 ? n.tagName : ''
+          if (t === 'SCRIPT') continue // the resizer, which is put back when the markup is written out; or a pasted one, dropped
+          const framed = t === 'IFRAME' && Object.keys(WIDGETS).find((id) => hosted(id) === n.getAttribute('src'))
+          if (framed) {
+            flush()
+            out.push(['w', framed])
+            continue
+          }
           if (!/^(P|DIV|FIGURE|H[1-6]|PRE|BLOCKQUOTE|UL|OL|HR)$/.test(t)) {
             run += inlineNode(n)
             continue
@@ -615,7 +642,7 @@
           `<span class="grip" draggable="true" title="Drag to move">⠿ ${esc(w?.title ?? `Unknown widget: ${id}`)}</span>` +
           `<button data-act="up" title="Move up">↑</button><button data-act="down" title="Move down">↓</button>` +
           `<button data-act="para" title="Add a paragraph below">¶</button><button data-act="remove" title="Remove">✕</button></figcaption>` +
-          (w ? `<iframe src="${w.src}" height="${w.height}" title="${attr(w.title)}"></iframe>` : '') +
+          (w ? `<iframe src="${w.src}" ${w.aspect ? `style="aspect-ratio: ${w.aspect}"` : `height="${w.height}"`} title="${attr(w.title)}"></iframe>` : '') +
           `</figure>`
         )
       }
@@ -627,7 +654,7 @@
             if (kind === 'p') return forEditor ? `<p>${a.replace(/\n/g, '<br>')}</p>` : a
             if (kind === 'h') return `<${a}>${b}</${a}>`
             if (kind === 'bq') return `<blockquote>${emit(a, forEditor)}</blockquote>`
-            if (kind === 'w') return forEditor ? widget(a) : `<div data-widget="${attr(a)}"></div>`
+            if (kind === 'w') return forEditor ? widget(a) : WIDGETS[a] ? frame(a) : `<div data-widget="${attr(a)}"></div>`
             if (kind === 'pre')
               return forEditor
                 ? `<pre data-lang="${attr(a)}">${esc(b)}\n</pre>`
@@ -636,7 +663,10 @@
           })
           .join(forEditor ? '' : '\n\n')
 
-      const toText = () => emit(walk(ed), false)
+      const toText = () => {
+        const blocks = walk(ed)
+        return emit(blocks, false) + (blocks.some(([kind, id]) => kind === 'w' && WIDGETS[id]) ? `\n\n${RESIZER}` : '')
+      }
       function render(text) {
         const tpl = document.createElement('template') // inert: nothing in it loads or runs
         tpl.innerHTML = text
@@ -968,7 +998,7 @@
           'A paragraph.',
           '<h3>Example</h3>',
           '<pre><code class="language-typescript">const f = async () =&gt; {\n  return a &lt; b &amp;&amp; c;\n};</code></pre>',
-          '<div data-widget="levels-of-control"></div>',
+          frame('levels-of-control'),
           '<blockquote>Quoted one.\n\nQuoted two.</blockquote>',
           '<ul>\n<li>One</li>\n<li>Two <code>x</code></li>\n</ul>',
           '<ol>\n<li>First</li>\n</ol>',
@@ -976,13 +1006,16 @@
           '<img src="https://example.com/a.png" alt="An &quot;image&quot;" />',
           '<pre><code>no language</code></pre>',
           '<div data-widget="not-a-real-widget"></div>',
+          RESIZER,
         ].join('\n\n')
         render(sample)
         const got = toText()
         const clean = !ed.querySelector('script') && !/onerror/.test(ed.innerHTML)
         render('<script>1<\/script><img src="x" onerror="alert(1)"><p onclick="x">hi</p>')
         const safe = !ed.querySelector('script, [onerror], [onclick]')
-        const ok = got === sample && clean && safe
+        render('<div data-widget="pbj"></div>') // an older draft's placeholder comes back as a frame
+        const upgraded = toText() === `${frame('pbj')}\n\n${RESIZER}`
+        const ok = got === sample && clean && safe && upgraded
         document.title = ok ? 'PASS' : 'FAIL'
         if (!ok) console.error('round trip mismatch', { expected: sample, got, safe })
         status.textContent = `Self-test: ${document.title}`

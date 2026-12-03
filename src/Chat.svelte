@@ -60,7 +60,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    min-height: 100dvh;
     padding: 16px;
     font-family: 'DIN OT', 'din-ot', 'Barlow', system-ui, sans-serif;
     color: var(--foreground);

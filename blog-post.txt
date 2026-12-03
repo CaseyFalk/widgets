@@ -1,6 +1,6 @@
-Let's talk about everyone's favorite subject: building software with AI, and how it can... Wait!
+Let's talk about everyone's favorite subject: software development, and how it's changed over the past... Wait!
 
-Don't close the tab yet. I promise we'll get to the agentic sandwich development shortly, just sit tight for a moment.
+Don't close the post yet. I promise we'll get to the agentic sandwich development shortly, just bear with me for a moment.
 
 <h2>Before lunch, you have to write some code</h2>
 
@@ -10,7 +10,7 @@ The year is 2024, and you need to implement an account creation feature.
 
 After several sprints of telling management it's not doable, you finally have the bandwidth to start cracking at it.
 
-<div data-widget="conversation-people"></div>
+<iframe src="https://caseyfalk.github.io/widgets/conversation-people.html" height="300" title="Chat between two people. One asks for account creation, the other pushes back that it is prohibitively expensive right now, and they agree to revisit it next sprint." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 Of course, as a seasoned programmer, you know it's not that simple. There's an infinite number of ways to implement account creation. You need to think about:
 
@@ -30,7 +30,7 @@ Unanswered, these questions are blockers to fully implementing the feature. Any 
 
 While implementing, you make decisions that shape the outcome.
 
-<div data-widget="outcome-single"></div>
+<iframe src="https://caseyfalk.github.io/widgets/outcome-single.html" height="300" title="Diagram: an arrow travels from the prompt “Implement account creation” to a single implementation. Each decision the developer makes along the way steers it back on course, and the space of possible implementations closes in around that one outcome." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 You'll whittle away at the infinitely large space of what the feature could look like, piece by piece.
 
@@ -60,7 +60,7 @@ You want to make a sandwich, but you're not sure what kind yet. You through your
 
 As you gather your ingredients and assemble, you make decisions at each step that shape the sandwich. Eventually, you end up with a PB&amp;J to your liking. You didn't walk into the kitchen knowing you'd make one, you just wanted a sandwich. A PB&amp;J is just what ended up being feasible and met your needs.
 
-<div data-widget="outcome-single-sandwich"></div>
+<iframe src="https://caseyfalk.github.io/widgets/outcome-single-sandwich.html" height="300" title="Diagram: an arrow travels from the prompt “Make a sandwich” to a single sandwich. Each decision made along the way steers it back on course, and the space of possible sandwiches closes in around that one outcome." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 Some of these decisions were delegated in some way. You didn't decide anything about the white bread itself, you delegated that to the bakers. You don't care how it was made, you just care that it's white bread as you expect.
 
@@ -70,7 +70,9 @@ Then, you wonder what it'd be like if developers didn't have to put bricks toget
 
 "Like that'll ever happen!" you say, chuckling to yourself. You dig into your PB&amp;J and think about the next feature.
 
-<div data-widget="peek"></div>
+<iframe src="https://caseyfalk.github.io/widgets/peek.html" title="Claude&#x27;s mascot peering out from behind a brick wall." loading="lazy" style="display: block; width: 100%; border: 0; aspect-ratio: 700 / 220"></iframe>
+
+A major AI sandwich lab has just released the worlds first AI-powered sandwich maker. You'd ordered one, and it just arrived. You're excited to generate sandwiches in the blink of an eye, but first...
 
 <h2>Before lunch, you have to generate some code</h2>
 
@@ -80,9 +82,9 @@ At least, that's all the Jira ticket says you need to do. You have some question
 
 Gaps in definition, and gaps in our own understanding, are no longer a blocker.
 
-<div data-widget="conversation"></div>
+<iframe src="https://caseyfalk.github.io/widgets/conversation.html" height="600" title="Chat between a developer and Claude. The developer asks for account creation, Claude answers with a long, impenetrable essay on why it is hard, and the developer replies “Not reading that essay” and has it built anyway." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
-This feels scary. We're used to obstacles springing up if we try to do something the wrong way. The path of least resistance was, usually, the right path to take. This was generally the case even when we were wrong about the destination. The roadblocks we'd hit along the way pushed us where we needed to go. The result was that once we finished a task, we felt confident that we'd done it correctly.
+We're used to hitting obstacles when we try to do something the incorrectly. The path of least resistance was, usually, the right path to take. This was generally the case even when we were wrong about the destination. The roadblocks we'd hit along the way pushed us where we needed to go. The result was that once we finished a task, we felt confident that we'd done it correctly.
 
 Now, the path of least resistance is taking a bulldozer-bullet train hybrid wherever you want. We can cut through a roadblock and hardly have the chance to react.
 
@@ -90,7 +92,7 @@ So, you hop in your bulldozer going 200 mph and blast off in the direction of cr
 
 But once you get there, it's just not quite right.
 
-<div data-widget="outcomes"></div>
+<iframe src="https://caseyfalk.github.io/widgets/outcomes.html" height="300" title="Diagram: five arrows wander from the prompt “Implement account creation” to five different AI implementations, each shaped by decisions the AI made unasked. No arrow reaches the desired implementation." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 There's lots of ways you can implement account creation. Each involve making several decisions.
 
@@ -98,15 +100,15 @@ Developers delegate a lot of these decisions, and have for a long time. You coul
 
 But that's still a decision in itself. You've decided to delegate to Google, and you know what you're delegating. You're making use of a big brick. You understand how using that brick affects the outcome.
 
-With AI, all of our unmade decisions are hidden. If we write up a prompt as vague as "implement account creation", we don't know what we're even delegating. AI can't read our minds (yet), and it doesn't know which decisions we do or don't want to be make ourselves. We're not used to this level of ambiguity. AI can't tell us what's missing like broken code can.
+With AI, all of our unmade decisions are hidden. If your prompt to AI is as vague as "implement account creation", we don't know what's being delegated. AI can't read minds (yet), so it doesn't know which decisions we want to make ourselves. AI can't tell us what's missing like broken code can.
 
-<div data-widget="prompt-errors"></div>
+<iframe src="https://caseyfalk.github.io/widgets/prompt-errors.html" height="124" title="The prompt “Implement account creation” with every word underlined as an error, the way an editor flags broken code: “how?”, “what is an account??”, “please elaborate???”" loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
-Software development, as a discipline, eschews ambiguity. We've never just needed to know <em>how</em> something works, we've also needed to know <em>what</em> it does.
+Software developers dislike ambiguity. We never just needed to know <em>how</em> something works, we also needed to know <em>what</em> it does.
 
-We had to know what tools were needed for the job. We needed to know how to use those tools. Lastly, and most importantly, we needed to know what those tools were going to do.
+We had to know what tools were needed for the job. We had to know how to use those tools. We had to know what those tools would do.
 
-Meeting the first two needs usually helped satisfy the third. It used to be very hard to use a tool without knowing if it would fit the job or how it worked. Today, that's not true. We can use tools that we:
+Meeting the first two needs usually helped satisfy the third. It used to be really hard to use a tool without knowing if it would fit the job or how it worked. Today, that's not true. We can use tools that we:
 
 <ul>
 <li>Don't know what they're for.</li>
@@ -115,37 +117,37 @@ Meeting the first two needs usually helped satisfy the third. It used to be very
 <li>Don't even know exist.</li>
 </ul>
 
-But don't go rushing to the dealership, this doesn't mean that you should abandon your hyperdozer. After all, it can get us around much more quickly than walking. Let's think about how we can use it safely and reliably to get us to where we actually want to go.
+This is a huge change, where do we even begin to figure out how to make things work now?
 
-But first, it's lunchtime.
+Let's think about it after lunch.
 
 <h2>Agentic sandwich development</h2>
 
-Heading to the kitchen, you turn on your new AI-powered frontier sandwich maker. It has access to every possible ingredient on earth. Anything it can make from scratch, it will. Its read every sandwich book ever written. There's even rumors that the manufacturer has reached recursive sandwich improvement (RSI).
+Heading to the kitchen, you turn on your new AI-powered sandwich maker. It can use every possible ingredient on earth. Anything it can make from scratch, it will. It's read every sandwich book ever written. There's even rumors that the manufacturer has reached recursive sandwich improvement (RSI).
 
-You're not exactly sure what you want, so you just ask it to make you five different sandwiches.
+You're not exactly sure what you want, so you just ask it to make you a few sandwiches.
 
-<div data-widget="outcomes-sandwich"></div>
+<iframe src="https://caseyfalk.github.io/widgets/outcomes-sandwich.html" height="300" title="Diagram: five arrows wander from the prompt “Make a sandwich” to five different sandwiches, each shaped by decisions the machine made unasked. No arrow reaches the desired sandwich." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 There's lot's of ways you can make a sandwich. Each involve making several decisions.
 
 None of the sandwiches are bad, they're actually perfectly assembled. There aren't any nonsense sandwiches here, either. Each is a logically correct sandwich. But, even if each one is perfect, none are really what you wanted.
 
-<div data-widget="sandwich"></div>
+<iframe src="https://caseyfalk.github.io/widgets/sandwich.html" height="520" title="Five sandwiches all made from the prompt “Make a sandwich”: a club, a toast sandwich, a grilled cheese, a bánh mì and an olive burger. Each can be pulled apart layer by layer to show the decisions nobody asked for." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 Given the sandwich machine will fulfill any request, you ignore sandwich complexity. You don't care about what ingredients are available, or what's even feasible.
 
-<div data-widget="conversation-sandwich"></div>
+<iframe src="https://caseyfalk.github.io/widgets/conversation-sandwich.html" height="600" title="Chat between a person and Claude. The person asks for a sandwich, Claude answers with a long, impenetrable essay on why it is hard, and the person replies “Not reading that essay” and has it made anyway." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 You decide to try again, being more specific. A PB&amp;J sounds good, and you're extra hungry, so you ask it for three. After 30 seconds, you get three different PB&amp;Js.
 
-<div data-widget="pbj"></div>
+<iframe src="https://caseyfalk.github.io/widgets/pbj.html" height="520" title="Three sandwiches all made from the prompt “Make a PB&amp;J”, each pulled apart layer by layer. All are PB&amp;Js, but they differ in bread, spreads, cut and number of slices." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 All are definitely PB&amp;Js, and all are excellently prepared. You're really getting annoyed with the unpredictability, though. You just want to make a PB&amp;J and have it be what you expect.
 
 You think about your preferences, and you ask for them specifically. You still end up with three different variations.
 
-<div data-widget="pbj-detailed"></div>
+<iframe src="https://caseyfalk.github.io/widgets/pbj-detailed.html" height="520" title="Three sandwiches all made from a more specific PB&amp;J prompt. Each has smooth peanut butter, Concord grape jelly and a diagonal cut, and they still differ in everything the prompt left out." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 This is getting ridiculous. How specific do you need to be?
 
@@ -157,7 +159,7 @@ Some of the questions being asked don't even matter. Who cares if peanut butter 
 
 You try again, with "grill" mode back off. You're painfully specific. It takes you 30 minutes just to finish telling the sandwich maker what you want.
 
-<div data-widget="pbj-exhaustive"></div>
+<iframe src="https://caseyfalk.github.io/widgets/pbj-exhaustive.html" height="520" title="A single PB&amp;J made from an exhaustive prompt, far too long to read, that settles every detail. Only one sandwich fits it." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 Finally, the sandwich you wanted! But what a process, you could've made 20 perfect PB&amp;Js by hand in the time it took. It's just not viable to sit down and think through every detail whenever you want a sandwich.
 
@@ -165,7 +167,7 @@ You're about to pack the machine up and return it for a refund, when you realize
 
 You identify the ingredients, and write out a specific description for each of them:
 
-<div data-widget="ingredients"></div>
+<iframe src="https://caseyfalk.github.io/widgets/ingredients.html" height="468" title="Table giving a precise definition of each PB&amp;J ingredient: white bread, peanut butter and jelly." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
 There is still some detail left out. The descriptions don't say what brand of flour is used, for example, but that doesn't matter to you. Each slice of white bread should now look and taste as expected.
 
@@ -179,14 +181,14 @@ Finally, you ask it for three PB&amp;J and each are exactly as you wanted.
 
 <h2>Agentic Software Development</h2>
 
-After a satisfying lunch, you're ready to implement account creation again.
+After lunch, you're ready to implement account creation again.
 
 You imagine the account creation feature as a sandwich, and think about its different parts.
 
-You have a specific style in mind, so you define style guidelines that need to be followed. You know which components you need, so you describe the component library. You know how you want to handle auth, so you define its behavior. Piece by piece, you write up clear definitions for each area.
+You define some style guidelines that need to be followed. You describe the component library. You define the auth behavior. Piece by piece, you write up clear definitions for each area.
 
-Unlike the bricks you built with before, you're not sure exactly how each layer will be made. You could dig into them and find out, but it shouldn't matter too much. You can verify that each layer only does what it should, and that it does it exactly. Then, you'll have the confidence that each layer could be used in other features as well and would behave as expected.
+<iframe src="https://caseyfalk.github.io/widgets/account.html" height="520" title="Account creation pulled apart like a sandwich into its layers: styling and layout, form components, auth management, account details and storage." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
-<div data-widget="account"></div>
+Eventually, you tell your AI agent to implement account creation, and you get what you'd expect.
 
-Eventually, you tell your AI agent to implement account creation, and it works just as you'd expect.
+<script>addEventListener('message', (e) => { if (e.origin !== 'https://caseyfalk.github.io' || typeof e.data?.widgetHeight !== 'number') return; for (const f of document.querySelectorAll('iframe[height]')) if (f.contentWindow === e.source) f.style.height = Math.max(e.data.widgetHeight, f.getAttribute('height')) + 'px' })</script>
