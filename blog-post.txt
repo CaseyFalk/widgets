@@ -70,7 +70,7 @@ Then, you wonder what it'd be like if developers didn't have to put bricks toget
 
 "Like that'll ever happen!" you say, chuckling to yourself. You dig into your PB&amp;J and think about the next feature.
 
-<iframe src="https://caseyfalk.github.io/widgets/peek.html" title="Claude&#x27;s mascot peering out from behind a brick wall." loading="lazy" style="display: block; width: 100%; border: 0; aspect-ratio: 700 / 220"></iframe>
+<iframe src="https://caseyfalk.github.io/widgets/peek.html" title="Claude's mascot peering out from behind a brick wall." loading="lazy" style="display: block; width: 100%; border: 0; aspect-ratio: 700 / 220"></iframe>
 
 A major AI sandwich lab has just released the worlds first AI-powered sandwich maker. You'd ordered one, and it just arrived. You're excited to generate sandwiches in the blink of an eye, but first...
 
@@ -84,7 +84,7 @@ Gaps in definition, and gaps in our own understanding, are no longer a blocker.
 
 <iframe src="https://caseyfalk.github.io/widgets/conversation.html" height="600" title="Chat between a developer and Claude. The developer asks for account creation, Claude answers with a long, impenetrable essay on why it is hard, and the developer replies “Not reading that essay” and has it built anyway." loading="lazy" style="display: block; width: 100%; border: 0"></iframe>
 
-We're used to hitting obstacles when we try to do something the incorrectly. The path of least resistance was, usually, the right path to take. This was generally the case even when we were wrong about the destination. The roadblocks we'd hit along the way pushed us where we needed to go. The result was that once we finished a task, we felt confident that we'd done it correctly.
+We're used to hitting obstacles when we try to do something the wrong way. The path of least resistance was, usually, the right path to take. This was generally the case even when we were wrong about the destination. The roadblocks we'd hit pushed us where we needed to go. The result was that once we finished a task, we felt confident that we'd done it correctly.
 
 Now, the path of least resistance is taking a bulldozer-bullet train hybrid wherever you want. We can cut through a roadblock and hardly have the chance to react.
 

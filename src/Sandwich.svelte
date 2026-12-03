@@ -59,7 +59,7 @@
 
   let selected = $state(0)
   let active = $state<number | null>(null) // the item (see `items`) being hovered or focused
-  let over = $state(false) // the cursor is over the widget, anywhere but its buttons
+  let over = $state(false) // the cursor is over the widget, below the prompt and above the buttons
   let w = $state(0)
   let h = $state(0)
   let plate = $state<HTMLElement>()
@@ -535,8 +535,8 @@
     const y = h / 2 - ((high + low) / 2) * scale
     return { layers: built, scale, x: room / 2 - ((left + right) / 2) * scale, y, top: y + high * scale, room } // top: of the whole sandwich, pulled apart
   })
-  // The sandwich is pulled apart for as long as the cursor is anywhere over the widget but the buttons at the
-  // bottom, or a layer has keyboard focus. It never changes shape after that: the layer being pointed
+  // The sandwich is pulled apart for as long as the cursor is over the widget between the prompt and the buttons
+  // (at any distance across), or a layer has keyboard focus. It never changes shape after that: the layer being pointed
   // at just slides out sideways.
   // What the list beside the sandwich shows. Layers that share a name are one item: every slice of bread is
   // "Bread". They are pointed at, highlighted and described together, and each gets its own line to the label.
@@ -566,7 +566,10 @@
     return () => clearTimeout(wait)
   })
   const open = $derived((!still && !beside && apart) || over || active !== null)
-  const track = (e: PointerEvent) => (over = !(e.target as Element).closest('.choices'))
+  const track = (e: PointerEvent) => {
+    const { top, bottom } = plate!.getBoundingClientRect()
+    over = e.clientY >= top && e.clientY <= bottom
+  }
   const slide = (i: number) => (active === itemOf[i] ? `${SLIDE * 0.866 * UNIT}px, ${SLIDE * TILT * UNIT}px` : '0, 0')
 
   // Beside the sandwich is a list of its layers. The one being pointed at (on the sandwich or in the list) grows

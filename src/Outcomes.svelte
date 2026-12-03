@@ -77,8 +77,9 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
   let going = $state(REDUCED) // the arrows have set off
   let landed = $state(false) // they have all arrived, and can be pointed at and clicked
+  const WHOLE = 0.99 // all of it showing, give or take the fraction of a pixel that browsers can leave an exact 1 short by
   $effect(() => {
-    const seen = new IntersectionObserver(([entry]) => entry.intersectionRatio >= 0.9 && ((going = true), seen.disconnect()), { threshold: 0.9 })
+    const seen = new IntersectionObserver(([entry]) => entry.intersectionRatio >= WHOLE && ((going = true), seen.disconnect()), { threshold: WHOLE })
     seen.observe(main)
     return () => seen.disconnect()
   })

@@ -3,8 +3,9 @@
   // widget is on screen the mascot leans out from behind it, and stops once both its eyes are showing.
   let main: HTMLElement
   let out = $state(false)
+  const WHOLE = 0.99 // all of it showing, give or take the fraction of a pixel that browsers can leave an exact 1 short by
   $effect(() => {
-    const seen = new IntersectionObserver(([entry]) => entry.intersectionRatio >= 0.9 && ((out = true), seen.disconnect()), { threshold: 0.9 })
+    const seen = new IntersectionObserver(([entry]) => entry.intersectionRatio >= WHOLE && ((out = true), seen.disconnect()), { threshold: WHOLE })
     seen.observe(main)
     return () => seen.disconnect()
   })
