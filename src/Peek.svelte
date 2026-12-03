@@ -1,14 +1,10 @@
 <script lang="ts">
-  // Claude's mascot peering round a brick wall. Only the wall is there to begin with; the first time the whole
-  // widget is on screen the mascot leans out from behind it, and stops once both its eyes are showing.
+  import { whenToPlay } from './whenToPlay'
+  // Claude's mascot peering round a brick wall. Only the wall is there to begin with; once the widget's
+  // top is half-way up the screen (see whenToPlay.ts) the mascot leans out from behind it, and stops once both its eyes are showing.
   let main: HTMLElement
   let out = $state(false)
-  const WHOLE = 0.99 // all of it showing, give or take the fraction of a pixel that browsers can leave an exact 1 short by
-  $effect(() => {
-    const seen = new IntersectionObserver(([entry]) => entry.intersectionRatio >= WHOLE && ((out = true), seen.disconnect()), { threshold: WHOLE })
-    seen.observe(main)
-    return () => seen.disconnect()
-  })
+  $effect(() => whenToPlay(main, () => (out = true)))
 </script>
 
 <main bind:this={main}>

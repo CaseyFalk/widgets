@@ -581,16 +581,31 @@
       const frame = (id) =>
         `<iframe src="${attr(hosted(id))}" ${WIDGETS[id].aspect ? '' : `height="${WIDGETS[id].height}" `}title="${attr(WIDGETS[id].alt ?? WIDGETS[id].title)}" loading="lazy" style="display: block; width: 100%; border: 0${WIDGETS[id].aspect ? `; aspect-ratio: ${WIDGETS[id].aspect}` : ''}"></iframe>`
 
-      // The widgets that are as tall as their content say how tall that is (see src/start.ts), and this, at the end
-      // of the markup, makes each one's frame that height where that is more than the height it was given: a frame
-      // only ever grows, as on a phone, and at full width keeps the height chosen for it. On one line, so WordPress
-      // doesn't break it into paragraphs.
-      const RESIZER = `<script>addEventListener('message', (e) => { if (e.origin !== '${new URL(HOSTED).origin}' || typeof e.data?.widgetHeight !== 'number') return; for (const f of document.querySelectorAll('iframe[height]')) if (f.contentWindow === e.source) f.style.height = Math.max(e.data.widgetHeight, f.getAttribute('height')) + 'px' })<\/script>`
-      // The same for the local builds this editor shows.
-      addEventListener('message', (e) => {
-        if (e.origin !== location.origin || typeof e.data?.widgetHeight !== 'number') return
-        for (const f of document.querySelectorAll('.widget iframe[height]')) if (f.contentWindow === e.source) f.style.height = Math.max(e.data.widgetHeight, f.getAttribute('height')) + 'px'
-      })
+      // What a page embedding the widgets does for them, as one script at the end of the markup. Written with
+      // semicolons, as it is put on one line: WordPress would break more into paragraphs.
+      // - The widgets that are as tall as their content say how tall that is (see src/start.ts), and this makes each
+      //   one's frame that height where that is more than the height it was given: a frame only ever grows, as on a
+      //   phone, and at full width keeps the height chosen for it.
+      // - The widgets that play say when they are ready (see src/whenToPlay.ts). This answers that it is there, and
+      //   tells each one to play once it lies across the middle of the screen: on the way down the page that is when
+      //   its top gets half-way up, and on the way back up when its bottom gets half-way down.
+      const HOST = (origin, frames) =>
+        `{
+          const ready = new Set();
+          const reached = (f) => { const r = f.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom >= innerHeight / 2; };
+          const play = () => { for (const f of ready) if (reached(f)) { ready.delete(f); f.contentWindow.postMessage({ widgetPlay: true }, '${origin}'); } };
+          addEventListener('scroll', play, { capture: true, passive: true });
+          addEventListener('resize', play);
+          addEventListener('message', (e) => {
+            if (e.origin !== '${origin}') return;
+            const f = [...document.querySelectorAll('${frames}')].find((f) => f.contentWindow === e.source);
+            if (!f) return;
+            if (typeof e.data?.widgetHeight === 'number' && f.hasAttribute('height')) f.style.height = Math.max(e.data.widgetHeight, f.getAttribute('height')) + 'px';
+            if (e.data?.widgetReady) { e.source.postMessage({ widgetHosted: true }, '${origin}'); ready.add(f); play(); }
+          });
+        }`.replace(/\n\s*/g, ' ')
+      const RESIZER = `<script>${HOST(new URL(HOSTED).origin, 'iframe')}<\/script>`
+      new Function(HOST(location.origin, '.widget iframe'))() // the same for the local builds this editor shows
 
       function walk(root) {
         const out = []

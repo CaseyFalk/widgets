@@ -2,6 +2,7 @@
   import { cubicInOut } from 'svelte/easing'
   import type { Snippet } from 'svelte'
   import { Tween } from 'svelte/motion'
+  import { whenToPlay } from './whenToPlay'
 
   /** One plan per arrow: what an agent given only the prompt said it would build. */
   type Plan = { title: string; image?: string; decisions: string[] } // decisions: what the agent chose unasked
@@ -60,7 +61,7 @@
   let byHand = false // the card was opened by the reader, not by the hint
   $effect(() => void (byHand && closer?.focus())) // into the card when the reader opens it, so Enter or Escape closes it
 
-  // With several outcomes the drawing plays once, the first time the whole widget is on screen: there are no
+  // With several outcomes the drawing plays once, once the widget's top is half-way up the screen (see whenToPlay.ts): there are no
   // outcomes to begin with, then each arrow flows out from the prompt and its X appears where it lands, and once
   // they have all landed the wanted outcome, which none of them reached, appears too.
   const FLOW = 3800 // how long the slowest arrow takes, in ms
@@ -77,12 +78,7 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
   let going = $state(REDUCED) // the arrows have set off
   let landed = $state(false) // they have all arrived, and can be pointed at and clicked
-  const WHOLE = 0.99 // all of it showing, give or take the fraction of a pixel that browsers can leave an exact 1 short by
-  $effect(() => {
-    const seen = new IntersectionObserver(([entry]) => entry.intersectionRatio >= WHOLE && ((going = true), seen.disconnect()), { threshold: WHOLE })
-    seen.observe(main)
-    return () => seen.disconnect()
-  })
+  $effect(() => whenToPlay(main, () => (going = true)))
   $effect(() => {
     if (!going || landed) return
     void plays // start the wait again on a replay
