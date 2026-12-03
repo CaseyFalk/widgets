@@ -1,17 +1,25 @@
 # AI-generated results
 
-Each folder is the source one AI agent wrote from that level's prompt in `src/levels.ts`. The builds are in
-`public/results/`, with one change: `stand-ins.js` is added so they can run in the embed. The source is untouched.
+Each folder holds the one file an AI agent wrote from that level's prompt in `src/levels.ts`. The running forms in
+`public/results/` are built from these by `scripts/build-results.py`, with two kinds of change so they work in the embed:
 
-Each agent worked independently, from a clean React, TypeScript and Vite starter, and was told to:
+- Their fields are plain text with a dot font, so browsers don't show login and password popups over the demo.
+- `embed-setup.js` adds a stand-in for `/api/accounts`.
+
+The code view shows the files here, unchanged by either.
+
+Each agent worked independently, from an identical React, TypeScript and Vite starter, and was told to:
 
 - use its own judgment on anything the prompt doesn't say, without asking questions
-- use React, because the project already does
+- create only `src/SignupForm.tsx`, which an existing `App.tsx` already renders
+- do all styling with inline `style` props
+- assume a working `/api/accounts` endpoint exists, with nothing about its format or responses
 - not build a backend
 - fit an area 628px wide and 254px tall without scrolling, in every state
 
-So some choices come from those instructions, not the prompt. The agents said these layouts were forced by the size:
-Goal's two columns, Feature's left panel, Detailed's and Spec's side-by-side fields, and React's labels beside the
-inputs. Goal, Feature and Detailed fake a successful signup because there's no backend.
+Choices the agents said those limits forced are tagged in the gap lists.
 
-Each result is one run. Other runs of the same prompt made different choices.
+One hand edit: the hover color on the React level's button was added afterward to match the other levels. The agent didn't write it, so it isn't listed as a gap.
+
+Ponytail was turned off in settings and each agent was told to ignore it, but each reported its instructions still
+appeared at startup. Each result is one run. Other runs of the same prompt made different choices.

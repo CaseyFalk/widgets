@@ -1,0 +1,192 @@
+Let's talk about everyone's favorite subject: building software with AI, and how it can... Wait!
+
+Don't close the tab yet. I promise we'll get to the agentic sandwich development shortly, just sit tight for a moment.
+
+<h2>Before lunch, you have to write some code</h2>
+
+You've started building a new React app, and this one is going to knock socks off like no React app has before. Your app is in prime position for a rapid increase in velocity! You just finished running <code>npx create-react-app</code>. The TypeScript LSP is no longer spitting out 50,000 errors after the latest VS Code update.
+
+The year is 2024, and you need to implement an account creation feature.
+
+After several sprints of telling management it's not doable, you finally have the bandwidth to start cracking at it.
+
+<div data-widget="conversation-people"></div>
+
+Of course, as a seasoned programmer, you know it's not that simple. There's an infinite number of ways to implement account creation. You need to think about:
+
+<ul>
+<li>Who can create an account?</li>
+<li>What does an account consist of? Email, password, display name, profile picture, etc.?</li>
+<li>Where are accounts being stored?</li>
+<li>Do we need our own auth management, or do we set up something like Firebase?</li>
+<li>Do users need to verify their email if they use it?</li>
+<li>What if we just hooked up Google sign-in? That'll only take a couple days!</li>
+<li>What does the account creation screen even look like?</li>
+</ul>
+
+Unanswered, these questions are blockers to fully implementing the feature. Any definition gaps need to be resolved or you can't make it.
+
+<h2>Shaping the outcome</h2>
+
+While implementing, you make decisions that shape the outcome.
+
+<div data-widget="outcome-single"></div>
+
+You'll whittle away at the infinitely large space of what the feature could look like, piece by piece.
+
+Every decision you make.
+
+Every constraint you need to enforce.
+
+Every requirement you need to meet.
+
+Each one brings that blurry space closer into focus.
+
+Once you've opened your <em>gargantuan</em> 800 line pull request (good luck to the poor reviewers!), you have a pretty clear idea of what you've built.
+
+You sit back and think about how far programming has come. Despite the complexity, programmers create abstractions. Instead of writing assembly by hand, we've formed the reusable chunks into bricks. Those bricks get cobbled together to build bigger bricks. You just put bricks together to make a new one: an account creation brick.
+
+Hiding 800+ lines, sitting in the <code>App.tsx</code> file:
+
+<code>&lt;AccountCreationPage /&gt;</code>
+
+You know what that brick looks like, you built it yourself! You know the smaller bricks that it consists of. You have a clear line of sight from that brick to its smallest component bricks. You know what each of those bricks do. You know that if you ever need to move the <code>&lt;AccountCreationPage /&gt;</code> brick or reuse it, it'll still be the same brick.
+
+Sending off a quick "need eyes on this: &lt;link&gt;" Slack message, you close your laptop and make the trek to your kitchen.
+
+<h2>Hand-rolled sandwiches</h2>
+
+You want to make a sandwich, but you're not sure what kind yet. You through your kitchen to see what you have available.
+
+As you gather your ingredients and assemble, you make decisions at each step that shape the sandwich. Eventually, you end up with a PB&amp;J to your liking. You didn't walk into the kitchen knowing you'd make one, you just wanted a sandwich. A PB&amp;J is just what ended up being feasible and met your needs.
+
+<div data-widget="outcome-single-sandwich"></div>
+
+Some of these decisions were delegated in some way. You didn't decide anything about the white bread itself, you delegated that to the bakers. You don't care how it was made, you just care that it's white bread as you expect.
+
+Looking at the sandwich, you compare it to software. You gathered the requirements as you went. You chose to delegate what you didn't need to worry about the details of. You know what's in it and how it was made. Each ingredient is like a brick. What if you didn't need to do all of that? What if you had an expert sandwich-making machine, where all you had to do was say "make a sandwich"?
+
+Then, you wonder what it'd be like if developers didn't have to put bricks together by hand. What if you could just open up VS Code, toss <code>&lt;AccountCreationPage /&gt;</code> into the editor, and have the bricks assemble themselves?
+
+"Like that'll ever happen!" you say, chuckling to yourself. You dig into your PB&amp;J and think about the next feature.
+
+<div data-widget="peek"></div>
+
+<h2>Before lunch, you have to generate some code</h2>
+
+The year is 2027, and you need to implement an account creation feature.
+
+At least, that's all the Jira ticket says you need to do. You have some questions, but not enough time to address all of them. There's more questions you haven't even considered yet, but no friction that would surface them.
+
+Gaps in definition, and gaps in our own understanding, are no longer a blocker.
+
+<div data-widget="conversation"></div>
+
+This feels scary. We're used to obstacles springing up if we try to do something the wrong way. The path of least resistance was, usually, the right path to take. This was generally the case even when we were wrong about the destination. The roadblocks we'd hit along the way pushed us where we needed to go. The result was that once we finished a task, we felt confident that we'd done it correctly.
+
+Now, the path of least resistance is taking a bulldozer-bullet train hybrid wherever you want. We can cut through a roadblock and hardly have the chance to react.
+
+So, you hop in your bulldozer going 200 mph and blast off in the direction of creating accounts.
+
+But once you get there, it's just not quite right.
+
+<div data-widget="outcomes"></div>
+
+There's lots of ways you can implement account creation. Each involve making several decisions.
+
+Developers delegate a lot of these decisions, and have for a long time. You could add a "Sign up with Google" button, hook it up to Google's auth, and be done. There's decisions about how auth works that you'd delegate to Google here.
+
+But that's still a decision in itself. You've decided to delegate to Google, and you know what you're delegating. You're making use of a big brick. You understand how using that brick affects the outcome.
+
+With AI, all of our unmade decisions are hidden. If we write up a prompt as vague as "implement account creation", we don't know what we're even delegating. AI can't read our minds (yet), and it doesn't know which decisions we do or don't want to be make ourselves. We're not used to this level of ambiguity. AI can't tell us what's missing like broken code can.
+
+<div data-widget="prompt-errors"></div>
+
+Software development, as a discipline, eschews ambiguity. We've never just needed to know <em>how</em> something works, we've also needed to know <em>what</em> it does.
+
+We had to know what tools were needed for the job. We needed to know how to use those tools. Lastly, and most importantly, we needed to know what those tools were going to do.
+
+Meeting the first two needs usually helped satisfy the third. It used to be very hard to use a tool without knowing if it would fit the job or how it worked. Today, that's not true. We can use tools that we:
+
+<ul>
+<li>Don't know what they're for.</li>
+<li>Don't know how they work.</li>
+<li>Don't know what they do.</li>
+<li>Don't even know exist.</li>
+</ul>
+
+But don't go rushing to the dealership, this doesn't mean that you should abandon your hyperdozer. After all, it can get us around much more quickly than walking. Let's think about how we can use it safely and reliably to get us to where we actually want to go.
+
+But first, it's lunchtime.
+
+<h2>Agentic sandwich development</h2>
+
+Heading to the kitchen, you turn on your new AI-powered frontier sandwich maker. It has access to every possible ingredient on earth. Anything it can make from scratch, it will. Its read every sandwich book ever written. There's even rumors that the manufacturer has reached recursive sandwich improvement (RSI).
+
+You're not exactly sure what you want, so you just ask it to make you five different sandwiches.
+
+<div data-widget="outcomes-sandwich"></div>
+
+There's lot's of ways you can make a sandwich. Each involve making several decisions.
+
+None of the sandwiches are bad, they're actually perfectly assembled. There aren't any nonsense sandwiches here, either. Each is a logically correct sandwich. But, even if each one is perfect, none are really what you wanted.
+
+<div data-widget="sandwich"></div>
+
+Given the sandwich machine will fulfill any request, you ignore sandwich complexity. You don't care about what ingredients are available, or what's even feasible.
+
+<div data-widget="conversation-sandwich"></div>
+
+You decide to try again, being more specific. A PB&amp;J sounds good, and you're extra hungry, so you ask it for three. After 30 seconds, you get three different PB&amp;Js.
+
+<div data-widget="pbj"></div>
+
+All are definitely PB&amp;Js, and all are excellently prepared. You're really getting annoyed with the unpredictability, though. You just want to make a PB&amp;J and have it be what you expect.
+
+You think about your preferences, and you ask for them specifically. You still end up with three different variations.
+
+<div data-widget="pbj-detailed"></div>
+
+This is getting ridiculous. How specific do you need to be?
+
+You give the "grill" mode a try. Now, sandwich maker ask you several questions before making your sandwich.
+
+This helps in some ways, but introduces new problems too. The sandwich maker can't possibly ask every single question. It's also guessing what it thinks is important to to ask about. There's still countless decisions about the sandwiches that are unknowingly being delegated.
+
+Some of the questions being asked don't even matter. Who cares if peanut butter or jelly are on the top or bottom? You can just flip the sandwich over! Some of the questions will even discreetly assume an answer to an unasked question. One question it asks is if you want your sandwich cut into squares or triangles. This makes you think that you can't get an uncut sandwich at all.
+
+You try again, with "grill" mode back off. You're painfully specific. It takes you 30 minutes just to finish telling the sandwich maker what you want.
+
+<div data-widget="pbj-exhaustive"></div>
+
+Finally, the sandwich you wanted! But what a process, you could've made 20 perfect PB&amp;Js by hand in the time it took. It's just not viable to sit down and think through every detail whenever you want a sandwich.
+
+You're about to pack the machine up and return it for a refund, when you realize something: a PB&amp;J is a very simple sandwich, only if its individual ingredients are well-defined.
+
+You identify the ingredients, and write out a specific description for each of them:
+
+<div data-widget="ingredients"></div>
+
+There is still some detail left out. The descriptions don't say what brand of flour is used, for example, but that doesn't matter to you. Each slice of white bread should now look and taste as expected.
+
+You describe some general sandwich assembly rules too. Cut sandwiches on square bread into triangles. A consistent ratio of ingredients to bread size. No double deckers unless explicitly requested.
+
+Then, you write out the specific description of a PB&amp;J:
+
+"White bread, peanut butter, and jelly".
+
+Finally, you ask it for three PB&amp;J and each are exactly as you wanted.
+
+<h2>Agentic Software Development</h2>
+
+After a satisfying lunch, you're ready to implement account creation again.
+
+You imagine the account creation feature as a sandwich, and think about its different parts.
+
+You have a specific style in mind, so you define style guidelines that need to be followed. You know which components you need, so you describe the component library. You know how you want to handle auth, so you define its behavior. Piece by piece, you write up clear definitions for each area.
+
+Unlike the bricks you built with before, you're not sure exactly how each layer will be made. You could dig into them and find out, but it shouldn't matter too much. You can verify that each layer only does what it should, and that it does it exactly. Then, you'll have the confidence that each layer could be used in other features as well and would behave as expected.
+
+<div data-widget="account"></div>
+
+Eventually, you tell your AI agent to implement account creation, and it works just as you'd expect.

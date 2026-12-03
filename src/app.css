@@ -23,7 +23,7 @@
 
 body {
   margin: 0;
-  background: #fff;
+  background: none; /* the page a widget is embedded in shows through */
 }
 
 @media (prefers-reduced-motion: reduce) {

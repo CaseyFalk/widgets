@@ -1,0 +1,14 @@
+Add an account creation form. Build it exactly this way.
+
+• Write a single function component using a function declaration, with a default export. Keep everything in that one file, with no child components and no helper components.
+• Hold each piece of form data in its own useState hook, as controlled inputs. Track progress with separate boolean states, one for whether a request is in flight and one for whether it finished, and hold any error in one string state. Don’t use useReducer, useEffect, useRef, context, or a form library.
+• Before the component, at module level, define these constants: an array of validation rule objects, each with a text property and a check function; a regular expression for email validation; and color values in named constants. All check functions take the value as a string parameter, and use regular expression tests or length comparisons.
+• Put all inline styles in one module-level object, and check it against a record of CSS properties using the satisfies keyword. Import the CSSProperties and SubmitEvent types from React. Merge styles with object spread when they depend on state.
+• Handle submission in an async function declared inside the component. Call preventDefault first. Validate with early returns, setting the error string and returning. Compute validity inline in the handler, not in derived state.
+• Send the request with fetch, using await, with a method of POST, a Content-Type header of application/json, and a body from JSON.stringify holding the form values as a flat object. Attach a catch that returns null, instead of a try/catch block. Clear the in-flight state right after the fetch settles, before checking the result.
+• Branch on the result using optional chaining: check the ok property first, then a status of 409, then fall through to the generic case. Don’t read the response body.
+• Render the rules by mapping over the array, keyed by each rule’s text, and call its check function inline during render. Use a conditional and expression for optional elements.
+• Generate the ID that links an input to its description with the useId hook. Don’t hardcode any IDs. Associate labels by wrapping each input in its label, without htmlFor.
+• Handle the button’s hover by setting its style directly from mouse-enter and mouse-leave handlers, without any state.
+• Use the semantic form, label, input, ul, li, and button elements, with the form’s noValidate attribute set. Write event handlers for inputs as inline arrow functions.
+• Keep the root as a div that always stays mounted, and swap its contents with a conditional instead of returning early.

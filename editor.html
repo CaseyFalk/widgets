@@ -1,0 +1,1002 @@
+<!doctype html>
+<!-- Dev-only WYSIWYG editor for the blog post draft: `npm run dev`, then open /editor.html.
+     The draft lives in blog-post.txt (WordPress text-editor markup), loaded and autosaved through
+     the /__post middleware in vite.config.ts. Widgets appear in that markup only as
+     <div data-widget="id"></div> placeholders.
+     Self-check of the markup round trip: open /editor.html#test and read the tab title. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;700&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Post Editor</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: #4a4a4a;
+        font-family: 'Barlow', sans-serif;
+      }
+
+      /* --- editor chrome --- */
+      #bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+        padding: 8px 12px;
+        background: #fafafa;
+        border-bottom: 1px solid #e5e5e5;
+      }
+      #bar button,
+      #bar select,
+      .widget button {
+        height: 28px;
+        min-width: 28px;
+        padding: 0 8px;
+        border: 1px solid #c9c9c9;
+        border-radius: 3px;
+        background: #fff;
+        color: #4a4a4a;
+        font: 13px 'Barlow', sans-serif;
+        cursor: pointer;
+      }
+      #bar button:hover,
+      .widget button:hover {
+        border-color: #fd4d57;
+        color: #fd4d57;
+      }
+      #bar button[aria-pressed='true'] {
+        background: #4a4a4a;
+        border-color: #4a4a4a;
+        color: #fff;
+      }
+      #bar .gap {
+        width: 10px;
+      }
+      #bar .push {
+        margin-left: auto;
+      }
+      #status {
+        min-width: 90px;
+        font-size: 12px;
+        color: #6b6b6b;
+        text-align: right;
+      }
+      #status.bad {
+        color: #c00;
+        font-weight: 700;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 700px);
+        justify-content: center;
+        padding: 30px 20px 120px;
+      }
+      #ed {
+        min-height: 60vh;
+        outline: none;
+      }
+      #src {
+        display: block;
+        width: 100%;
+        min-height: 75vh;
+        padding: 12px;
+        border: 1px solid #c9c9c9;
+        font: 13px/20px Consolas, Monaco, 'Andale Mono', monospace;
+        resize: vertical;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      /* --- post body, after wp-content/themes/spin/style.css (urw-din swapped for Barlow).
+             h3/h4 sizes and the code block colors are approximations. --- */
+      .entry-content a {
+        color: #4a4a4a;
+      }
+      .entry-content a:hover {
+        color: #f0595c;
+      }
+      .entry-content h2,
+      .entry-content h3,
+      .entry-content h4 {
+        margin: 0;
+        padding: 10px 0 5px;
+        font-size: 16px;
+        line-height: 20px;
+        font-weight: 700;
+      }
+      .entry-content h3 {
+        font-size: 14px;
+      }
+      .entry-content h4 {
+        font-size: 13px;
+      }
+      .entry-content p,
+      .entry-content li {
+        font-family: 'Merriweather', serif;
+        font-size: 13px;
+        font-weight: 300;
+        line-height: 22px;
+      }
+      .entry-content p {
+        margin: 0;
+        padding-bottom: 15px;
+      }
+      .entry-content strong,
+      .entry-content b {
+        font-weight: 700;
+      }
+      .entry-content ul,
+      .entry-content ol {
+        margin: 0;
+        padding: 0 0 15px 2em;
+      }
+      .entry-content blockquote {
+        margin: 0 1.5em 15px;
+        padding: 0 1.5em;
+        border-left: 2px solid #4a4a4a;
+        font-family: 'Merriweather', serif;
+        font-size: 13px;
+        font-style: italic;
+        line-height: 22px;
+      }
+      .entry-content blockquote :last-child {
+        padding-bottom: 0;
+      }
+      .entry-content ins {
+        background: #fff9c0;
+        text-decoration: none;
+      }
+      .entry-content code {
+        padding: 1px 4px;
+        background: #f5f2f0;
+        font: 13px/20px Consolas, Monaco, 'Andale Mono', monospace;
+      }
+      .entry-content pre {
+        position: relative;
+        margin: 0 0 15px;
+        padding: 1em;
+        overflow: auto;
+        background: #f5f2f0;
+        font: 13px/20px Consolas, Monaco, 'Andale Mono', monospace;
+        white-space: pre;
+        tab-size: 2;
+      }
+      .entry-content pre::before {
+        content: attr(data-lang);
+        position: absolute;
+        top: 2px;
+        right: 6px;
+        font: 11px 'Barlow', sans-serif;
+        color: #979797;
+      }
+      .entry-content hr {
+        height: 1px;
+        margin: 2rem 0;
+        border: 0;
+        background: #e5e5e5;
+      }
+      .entry-content img {
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* --- preview: the post inside a mock of a spin.atomicobject.com single post. The page furniture (.pv) and
+             its styles are preview.html's, which were taken from the live theme; the title, author and
+             sidebars are placeholders, as only the post body lives in blog-post.txt. --- */
+      body:not(.preview) .pv,
+      body.preview #bar > :not(.stay),
+      body.preview .widget figcaption,
+      body.preview #ed > p:last-child:has(> br:only-child) /* the editor's spare last paragraph */ {
+        display: none !important;
+      }
+      body.preview .widget {
+        outline: none;
+      }
+      body.preview #bar {
+        justify-content: flex-end;
+      }
+      .pv a,
+      a.pv {
+        color: #4a4a4a;
+        text-decoration: none;
+      }
+      .pv a:hover,
+      a.pv:hover {
+        color: #f0595c;
+      }
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 40px;
+        border-bottom: 1px solid #e5e5e5;
+      }
+      .site-header .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+        color: #2d2d2d;
+      }
+      .logo::before {
+        content: '';
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fd4d57;
+      }
+      .site-header nav {
+        display: flex;
+        gap: 22px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      a.back {
+        display: block;
+        padding: 18px 40px;
+        font-size: 13px;
+        color: #979797;
+      }
+      body.preview .layout {
+        grid-template-columns: 1fr minmax(0, 700px) 1fr;
+        gap: 50px;
+        padding: 0 40px;
+      }
+      .side {
+        width: 180px;
+        padding-top: 560px;
+        font-size: 13px;
+      }
+      .side h4 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .side ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        line-height: 2;
+      }
+      .summary {
+        justify-self: end;
+      }
+      a.category {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 30px;
+        text-transform: uppercase;
+      }
+      .post-title {
+        margin: 20px 0 0;
+        padding: 10px 0 20px;
+        font-family: 'Merriweather', serif;
+        font-size: 40px;
+        line-height: 1.25;
+        color: #2d2d2d;
+      }
+      .meta {
+        font-size: 11px;
+        line-height: 30px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #979797;
+      }
+      .meta a {
+        color: #979797;
+      }
+      .hero {
+        height: 400px;
+        margin: 20px 0 60px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #2d2d2d, #5a4a4c 60%, #fd4d57);
+        color: rgb(255 255 255 / 0.6);
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .tags {
+        padding: 20px 0;
+        font-size: 13px;
+        color: #979797;
+      }
+      .author {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin: 20px 0 60px;
+        padding: 20px 0;
+        border-top: 1px solid #e5e5e5;
+        border-bottom: 1px solid #e5e5e5;
+      }
+      .avatar {
+        flex: none;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #d9d9d9;
+      }
+      .author strong {
+        display: block;
+        font-size: 16px;
+      }
+      .author p {
+        margin: 4px 0;
+        font-family: 'Merriweather', serif;
+        font-size: 13px;
+        font-weight: 300;
+      }
+      .footer {
+        padding: 60px 40px;
+        background: #2d2d2d;
+        color: #fff;
+        text-align: center;
+      }
+      .footer h3 {
+        margin: 0 0 12px;
+        font-family: 'Merriweather', serif;
+        font-size: 28px;
+      }
+      .footer p {
+        max-width: 520px;
+        margin: 0 auto 24px;
+        font-weight: 300;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .footer a,
+      .footer a:hover {
+        display: inline-block;
+        padding: 10px 24px;
+        border: 2px solid #fff;
+        color: #fff;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      @media (max-width: 1199px) {
+        body.preview .layout {
+          grid-template-columns: minmax(0, 700px);
+          padding: 0 20px;
+        }
+        .side {
+          display: none;
+        }
+      }
+      @media (max-width: 959px) {
+        .site-header nav {
+          display: none;
+        }
+        .site-header,
+        a.back {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .post-title {
+          font-size: 26px;
+        }
+        .hero {
+          height: 220px;
+          margin-bottom: 30px;
+        }
+      }
+
+      /* --- widgets --- */
+      .widget {
+        margin: 10px 0 25px;
+        outline: 1px dashed #c9c9c9;
+        outline-offset: 4px;
+      }
+      .widget figcaption {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        padding-bottom: 6px;
+        font-size: 12px;
+        color: #6b6b6b;
+      }
+      .widget .grip {
+        margin-right: auto;
+        cursor: grab;
+        user-select: none;
+      }
+      .widget button {
+        height: 22px;
+        min-width: 22px;
+        padding: 0 5px;
+      }
+      .widget iframe {
+        display: block;
+        width: 100%;
+        border: 0;
+      }
+      #ed.dragging iframe {
+        pointer-events: none; /* otherwise the iframes swallow dragover */
+      }
+      #ed .drop {
+        box-shadow: 0 -3px 0 #fd4d57;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <button data-cmd="bold" title="Bold"><b>B</b></button>
+      <button data-cmd="italic" title="Italic"><i>I</i></button>
+      <button data-cmd="link" title="Link (edit or remove when the cursor is in one)">link</button>
+      <button data-cmd="code" title="Inline code">code</button>
+      <button data-cmd="del" title="Deleted text"><s>del</s></button>
+      <button data-cmd="ins" title="Inserted text">ins</button>
+      <span class="gap"></span>
+      <button data-cmd="p" title="Plain paragraph">¶</button>
+      <button data-cmd="h2">H2</button>
+      <button data-cmd="h3">H3</button>
+      <button data-cmd="h4">H4</button>
+      <button data-cmd="quote" title="Blockquote">quote</button>
+      <button data-cmd="ul" title="Bulleted list">ul</button>
+      <button data-cmd="ol" title="Numbered list">ol</button>
+      <button data-cmd="pre" title="Code block, or change its language. Ctrl/Cmd+Enter leaves the block.">{ }</button>
+      <button data-cmd="img" title="Image by URL">img</button>
+      <button data-cmd="hr" title="Horizontal rule">hr</button>
+      <span class="gap"></span>
+      <select id="add" title="Insert a widget after the current block"></select>
+      <span class="push" id="status"></span>
+      <button id="copy" title="Copy the WordPress markup">Copy code</button>
+      <button id="visual" class="stay" aria-pressed="true">Visual</button>
+      <button id="code" class="stay" aria-pressed="false">Code</button>
+      <button id="preview" class="stay" aria-pressed="false" title="Show the post as it would look on the Spin blog">Preview</button>
+    </div>
+    <!-- Everything marked .pv is the mock blog page around the post, shown only in the preview. -->
+    <header class="pv site-header">
+      <a class="logo" href="#">atomic object</a>
+      <nav>
+        <a href="#">Services</a><a href="#">Portfolio</a><a href="#">Team</a><a href="#">Culture</a>
+        <a href="#">Build with AI</a><a href="#">We're Hiring</a><a href="#">Blog</a><a href="#">Contact</a>
+      </nav>
+    </header>
+    <a class="pv back" href="#">← Back to Blog Home</a>
+    <div class="layout">
+      <aside class="pv side summary">
+        <h4>Article summary</h4>
+        <ul id="summary"></ul>
+      </aside>
+      <main>
+        <a class="pv category" href="#">Artificial Intelligence</a>
+        <h1 class="pv post-title">How Much Control Do You Give Away When You Prompt?</h1>
+        <div class="pv meta">by: <a href="#">Casey Falkowski</a> &nbsp;·&nbsp; <span id="date"></span></div>
+        <div class="pv hero">Featured image</div>
+        <div id="ed" class="entry-content" contenteditable="true" spellcheck="true"></div>
+        <textarea id="src" hidden spellcheck="false"></textarea>
+        <div class="pv tags">Tags: <a href="#">artificial intelligence</a>, <a href="#">software development</a></div>
+        <div class="pv author">
+          <div class="avatar"></div>
+          <div>
+            <strong>Casey Falkowski</strong>
+            <p>Software Consultant &amp; Developer at Atomic Object.</p>
+            <a href="#">All Posts →</a>
+          </div>
+        </div>
+      </main>
+      <aside class="pv side cats">
+        <h4>AI Category</h4>
+        <ul>
+          <li><a href="#">AI Software Development</a></li>
+          <li><a href="#">Prompt Engineering</a></li>
+          <li><a href="#">Developer Tools</a></li>
+        </ul>
+      </aside>
+    </div>
+    <section class="pv footer">
+      <h3>Tell Us About Your Project</h3>
+      <p>
+        We'd love to talk with you about your next great software project. Fill out this form and we'll get back to you
+        within two business days.
+      </p>
+      <a href="#">Share Your Project</a>
+    </section>
+
+    <script type="module">
+      // Heights are the ones tuned for the 700px post column in preview.html. The pages are the built ones, as the
+      // blog will serve them: the dev server keeps them rebuilt and serves them under /built/ (see vite.config.ts).
+      const WIDGETS = {
+        languages: { title: 'Levels of programming abstraction', src: './built/languages.html', height: 522 },
+        'levels-of-control': { title: 'Levels of control slider', src: './built/index.html', height: 1239 },
+        conversation: { title: "A developer's conversation with Claude", src: './built/conversation.html', height: 600 },
+        'conversation-sandwich': { title: 'A conversation with Claude about a sandwich', src: './built/conversation-sandwich.html', height: 600 },
+        'conversation-people': { title: 'A conversation between two people', src: './built/conversation-people.html', height: 300 },
+        'conversation-people-sandwich': { title: 'A conversation between two people about a sandwich', src: './built/conversation-people-sandwich.html', height: 300 },
+        blocks: { title: 'What an implementation is made of', src: './built/blocks.html', height: 520 },
+        sandwich: { title: 'Many ways to make a sandwich', src: './built/sandwich.html', height: 520 },
+        pbj: { title: 'Many ways to make a PB&J', src: './built/pbj.html', height: 520 },
+        'pbj-detailed': { title: 'Many ways to make a very specific PB&J', src: './built/pbj-detailed.html', height: 520 },
+        'pbj-exhaustive': { title: 'One exhaustively specified PB&J', src: './built/pbj-exhaustive.html', height: 520 },
+        ingredients: { title: 'Table of ingredients', src: './built/ingredients.html', height: 468 },
+        account: { title: 'What account creation is made of', src: './built/account.html', height: 520 },
+        'outcomes-sandwich': { title: 'Prompt to sandwiches', src: './built/outcomes-sandwich.html', height: 300 },
+        outcomes: { title: 'Prompt to outcomes', src: './built/outcomes.html', height: 300 },
+        peek: { title: 'Claude peering round a wall', src: './built/peek.html', height: 220 },
+        'prompt-errors': { title: 'A prompt with errors', src: './built/prompt-errors.html', height: 124 },
+        'outcome-single': { title: 'Prompt to one outcome', src: './built/outcome-single.html', height: 300 },
+        'outcome-single-sandwich': { title: 'Prompt to one sandwich', src: './built/outcome-single-sandwich.html', height: 300 },
+      }
+
+      const $ = (s) => document.querySelector(s)
+      const ed = $('#ed')
+      const src = $('#src')
+      const status = $('#status')
+
+      // ---------- markup: editor DOM <-> WordPress text-editor markup ----------
+      // Both directions go through walk() (DOM -> block list) and emit() (block list -> string), and all
+      // inline content through one tag whitelist, so nothing else from a paste or the code view survives.
+
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      const attr = (s) => esc(s).replace(/"/g, '&quot;')
+      const INLINE = { B: 'strong', STRONG: 'strong', I: 'em', EM: 'em', S: 'del', STRIKE: 'del', DEL: 'del', INS: 'ins', U: 'ins', CODE: 'code' }
+
+      function inlineNode(n) {
+        if (n.nodeType === 3) return esc(n.data.replace(/​/g, '').replace(/ /g, ' '))
+        if (n.nodeType !== 1) return ''
+        if (n.tagName === 'BR') return '\n'
+        if (n.tagName === 'IMG') return `<img src="${attr(n.getAttribute('src') || '')}" alt="${attr(n.alt)}" />`
+        if (n.tagName === 'UL' || n.tagName === 'OL') return list(n)
+        const inner = inline(n)
+        const tag = INLINE[n.tagName]
+        if (n.tagName === 'A' && n.getAttribute('href') && inner) return `<a href="${attr(n.getAttribute('href'))}">${inner}</a>`
+        return tag && inner ? `<${tag}>${inner}</${tag}>` : inner
+      }
+      const inline = (node) => [...node.childNodes].map(inlineNode).join('')
+
+      // ponytail: a line break inside a list item doesn't survive a reload; give <li> the <br> treatment if needed.
+      function list(n) {
+        const t = n.tagName.toLowerCase()
+        const items = [...n.children].filter((c) => c.tagName === 'LI').map((li) => `<li>${inline(li).trim()}</li>`)
+        return `<${t}>\n${items.join('\n')}\n</${t}>`
+      }
+
+      function walk(root) {
+        const out = []
+        let run = ''
+        // Like wpautop: a blank line separates paragraphs, a single newline is a line break.
+        const flush = () => {
+          for (const p of run.split(/\n\s*\n/)) if (p.trim()) out.push(['p', p.trim()])
+          run = ''
+        }
+        for (const n of root.childNodes) {
+          const t = n.nodeType === 1 ? n.tagName : ''
+          if (!/^(P|DIV|FIGURE|H[1-6]|PRE|BLOCKQUOTE|UL|OL|HR)$/.test(t)) {
+            run += inlineNode(n)
+            continue
+          }
+          flush()
+          if (n.dataset.widget) out.push(['w', n.dataset.widget])
+          else if (t === 'P') {
+            run = inline(n)
+            flush()
+          } else if (t === 'DIV' || t === 'FIGURE') out.push(...walk(n))
+          else if (t === 'HR') out.push(['raw', '<hr />'])
+          else if (t[0] === 'H') {
+            const h = inline(n).trim()
+            if (h) out.push(['h', t.toLowerCase(), h])
+          } else if (t === 'PRE') {
+            const c = n.cloneNode(true)
+            c.querySelectorAll('br').forEach((b) => b.replaceWith('\n'))
+            const lang = n.dataset.lang || (c.querySelector('code')?.className.match(/language-(\S+)/) || [])[1] || ''
+            out.push(['pre', lang, c.textContent.replace(/^\n/, '').replace(/\n+$/, '')])
+          } else if (t === 'BLOCKQUOTE') out.push(['bq', walk(n)])
+          else out.push(['raw', list(n)])
+        }
+        flush()
+        return out
+      }
+
+      function widget(id) {
+        const w = WIDGETS[id]
+        return (
+          `<figure class="widget" data-widget="${attr(id)}" contenteditable="false"><figcaption>` +
+          `<span class="grip" draggable="true" title="Drag to move">⠿ ${esc(w?.title ?? `Unknown widget: ${id}`)}</span>` +
+          `<button data-act="up" title="Move up">↑</button><button data-act="down" title="Move down">↓</button>` +
+          `<button data-act="para" title="Add a paragraph below">¶</button><button data-act="remove" title="Remove">✕</button></figcaption>` +
+          (w ? `<iframe src="${w.src}" height="${w.height}" title="${attr(w.title)}"></iframe>` : '') +
+          `</figure>`
+        )
+      }
+
+      // forEditor: HTML for the contenteditable. Otherwise: what gets pasted into WordPress.
+      const emit = (blocks, forEditor) =>
+        blocks
+          .map(([kind, a, b]) => {
+            if (kind === 'p') return forEditor ? `<p>${a.replace(/\n/g, '<br>')}</p>` : a
+            if (kind === 'h') return `<${a}>${b}</${a}>`
+            if (kind === 'bq') return `<blockquote>${emit(a, forEditor)}</blockquote>`
+            if (kind === 'w') return forEditor ? widget(a) : `<div data-widget="${attr(a)}"></div>`
+            if (kind === 'pre')
+              return forEditor
+                ? `<pre data-lang="${attr(a)}">${esc(b)}\n</pre>`
+                : `<pre><code${a ? ` class="language-${attr(a)}"` : ''}>${esc(b)}</code></pre>`
+            return a
+          })
+          .join(forEditor ? '' : '\n\n')
+
+      const toText = () => emit(walk(ed), false)
+      function render(text) {
+        const tpl = document.createElement('template') // inert: nothing in it loads or runs
+        tpl.innerHTML = text
+        ed.innerHTML = emit(walk(tpl.content), true)
+        tidy()
+      }
+      // Always leave a paragraph at the end so there's somewhere to type after a widget or code block.
+      function tidy() {
+        if (ed.lastElementChild?.tagName !== 'P') ed.append(newP())
+      }
+      function newP() {
+        const p = document.createElement('p')
+        p.append(document.createElement('br'))
+        return p
+      }
+
+      // ---------- load / save ----------
+      let loaded = false // never save before a successful load: that would overwrite the draft with nothing
+      let codeView = false
+      let timer
+      function changed() {
+        if (!codeView) tidy()
+        if (!loaded) return
+        status.className = ''
+        status.textContent = 'Saving…'
+        clearTimeout(timer)
+        timer = setTimeout(async () => {
+          try {
+            const r = await fetch('/__post', { method: 'POST', body: codeView ? src.value : toText() })
+            if (!r.ok) throw new Error(r.status)
+            status.textContent = 'Saved'
+          } catch {
+            status.className = 'bad'
+            status.textContent = 'SAVE FAILED'
+          }
+        }, 400)
+      }
+
+      // ---------- selection helpers ----------
+      const sel = () => getSelection()
+      let last // last caret position inside the editor, for toolbar controls that take focus
+      document.addEventListener('selectionchange', () => {
+        if (sel().rangeCount && ed.contains(sel().anchorNode)) last = sel().getRangeAt(0).cloneRange()
+      })
+      function closest(tag) {
+        for (let n = sel().anchorNode; n && n !== ed; n = n.parentNode) if (n.tagName === tag) return n
+      }
+      function topBlock(n) {
+        while (n && n.parentNode !== ed) n = n.parentNode
+        return n
+      }
+      function caretIn(el) {
+        ed.focus()
+        sel().collapse(el, 0)
+      }
+      const exec = (cmd, arg) => document.execCommand(cmd, false, arg)
+      const block = (tag) => exec('formatBlock', closest(tag) ? 'P' : tag)
+
+      // Run a DOM rearrangement, then put the selection back (moving a node drops it).
+      function keep(fn) {
+        const r = sel().getRangeAt(0)
+        const pos = [r.startContainer, r.startOffset, r.endContainer, r.endOffset]
+        const fallback = fn()
+        ed.focus()
+        if (ed.contains(pos[0]) && ed.contains(pos[2])) sel().setBaseAndExtent(...pos)
+        else if (fallback) sel().collapse(fallback, 0)
+      }
+
+      // Chrome's insertUnorderedList nests the list inside the <p> and resets the caret, so do it by hand:
+      // paragraphs -> list, list -> the other kind of list, or list -> paragraphs.
+      function toggleList(tag) {
+        const r = sel().getRangeAt(0)
+        const cur = closest('UL') || closest('OL')
+        keep(() => {
+          if (cur && cur.tagName !== tag) {
+            const l = document.createElement(tag)
+            l.append(...cur.childNodes)
+            cur.replaceWith(l)
+            return l.firstElementChild
+          }
+          if (cur) {
+            const ps = [...cur.children].map((li) => {
+              const p = document.createElement('p')
+              p.append(...li.childNodes)
+              return p
+            })
+            cur.replaceWith(...ps)
+            return ps[0]
+          }
+          const end = topBlock(r.endContainer)
+          let b = topBlock(r.startContainer)
+          if (b?.tagName !== 'P') return
+          const l = document.createElement(tag)
+          b.before(l)
+          while (b?.tagName === 'P') {
+            const next = b === end ? null : b.nextElementSibling
+            const li = document.createElement('li')
+            li.append(...b.childNodes)
+            l.append(li)
+            b.remove()
+            b = next
+          }
+          return l.firstElementChild
+        })
+      }
+
+      // Toggle an inline tag execCommand has no command for.
+      function wrap(tag) {
+        const r = sel().getRangeAt(0)
+        const el = closest(tag)
+        if (el && r.collapsed) {
+          // step out of the tag so typing continues as plain text
+          const z = document.createTextNode('​')
+          el.after(z)
+          sel().collapse(z, 1)
+        } else if (el) el.replaceWith(...el.childNodes)
+        else if (!r.collapsed && r.commonAncestorContainer !== ed) {
+          const w = document.createElement(tag)
+          w.append(r.extractContents())
+          r.insertNode(w)
+          sel().selectAllChildren(w)
+        }
+      }
+
+      // Code blocks are edited as plain text: the browser's own Enter and paste would split the <pre>.
+      function typeInPre(pre, text) {
+        const r = sel().getRangeAt(0)
+        r.deleteContents()
+        const t = document.createTextNode(text)
+        r.insertNode(t)
+        r.setStartAfter(t)
+        r.collapse(true)
+        sel().removeAllRanges()
+        sel().addRange(r)
+        const tail = r.cloneRange()
+        tail.setEndAfter(pre.lastChild)
+        if (!tail.toString()) pre.append('\n') // a trailing newline only shows its line if something follows it
+      }
+
+      // ---------- toolbar ----------
+      let lang = 'typescript'
+      const cmds = {
+        bold: () => exec('bold'),
+        italic: () => exec('italic'),
+        code: () => wrap('CODE'),
+        del: () => wrap('DEL'),
+        ins: () => wrap('INS'),
+        p: () => exec('formatBlock', 'P'),
+        h2: () => block('H2'),
+        h3: () => block('H3'),
+        h4: () => block('H4'),
+        ul: () => toggleList('UL'),
+        ol: () => toggleList('OL'),
+        hr: () => exec('insertHorizontalRule'),
+        quote() {
+          const q = closest('BLOCKQUOTE')
+          const b = topBlock(sel().anchorNode)
+          if (!q && (!b || b.dataset?.widget)) return
+          keep(() => {
+            if (q) return void q.replaceWith(...q.childNodes)
+            const bq = document.createElement('blockquote')
+            b.replaceWith(bq)
+            bq.append(b)
+            return b
+          })
+        },
+        link() {
+          const a = closest('A')
+          const url = prompt('Link URL (empty to remove)', a?.getAttribute('href') ?? 'https://')
+          if (url === null) return
+          if (a) url ? (a.href = url) : a.replaceWith(...a.childNodes)
+          else if (url) sel().isCollapsed ? exec('insertHTML', `<a href="${attr(url)}">${esc(url)}</a>`) : exec('createLink', url)
+        },
+        img() {
+          const url = prompt('Image URL')
+          if (url) exec('insertHTML', `<img src="${attr(url)}" alt="${attr(prompt('Alt text') ?? '')}">`)
+        },
+        pre() {
+          let p = closest('PRE')
+          if (!p) {
+            exec('formatBlock', 'PRE')
+            p = closest('PRE')
+          }
+          if (!p) return
+          const l = prompt('Language (Prism name: typescript, bash, json, …)', p.dataset.lang || lang)
+          if (l !== null) p.dataset.lang = lang = l.trim()
+        },
+      }
+
+      $('#bar').addEventListener('mousedown', (e) => {
+        if (e.target.tagName !== 'SELECT') e.preventDefault() // keep the editor's selection
+      })
+      $('#bar').addEventListener('click', (e) => {
+        const cmd = e.target.closest('[data-cmd]')?.dataset.cmd
+        if (!cmd || codeView || preview) return
+        if (!ed.contains(sel().anchorNode)) {
+          if (!last) return
+          sel().removeAllRanges()
+          sel().addRange(last)
+        }
+        cmds[cmd]()
+        changed()
+      })
+
+      const add = $('#add')
+      add.innerHTML = '<option value="">+ Add widget…</option>' + Object.entries(WIDGETS).map(([id, w]) => `<option value="${id}">${esc(w.title)}</option>`).join('')
+      add.addEventListener('change', () => {
+        if (!add.value || codeView || preview) return (add.value = '')
+        const tpl = document.createElement('template')
+        tpl.innerHTML = widget(add.value)
+        const fig = tpl.content.firstChild
+        const at = topBlock(last?.startContainer)
+        at ? at.after(fig) : ed.append(fig)
+        add.value = ''
+        changed()
+      })
+
+      // Three views of the one draft. The preview is the visual editor's own content, made read-only and set in
+      // the mock blog page, so the widgets carry over as they are.
+      let preview = false
+      function setView(view) {
+        const code = view === 'code'
+        if (code && !codeView) src.value = toText()
+        if (!code && codeView) render(src.value)
+        codeView = code
+        preview = view === 'preview'
+        ed.hidden = code
+        src.hidden = !code
+        ed.contentEditable = !preview
+        document.body.classList.toggle('preview', preview)
+        for (const id of ['visual', 'code', 'preview']) $('#' + id).setAttribute('aria-pressed', id === view)
+        if (preview) {
+          $('#summary').innerHTML = [...ed.querySelectorAll('h2')].map((h) => `<li><a href="#">${esc(h.textContent)}</a></li>`).join('')
+          $('#date').textContent = new Date().toLocaleDateString('en-US', { dateStyle: 'long' })
+        }
+      }
+      for (const id of ['visual', 'code', 'preview']) $('#' + id).addEventListener('click', () => setView(id))
+      $('#copy').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(codeView ? src.value : toText())
+        $('#copy').textContent = 'Copied'
+        setTimeout(() => ($('#copy').textContent = 'Copy code'), 1200)
+      })
+
+      // ---------- editing ----------
+      ed.addEventListener('input', changed)
+      src.addEventListener('input', changed)
+
+      ed.addEventListener('keydown', (e) => {
+        const pre = closest('PRE')
+        if (!pre) return
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+          const p = newP()
+          pre.after(p)
+          caretIn(p)
+        } else if (e.key === 'Enter') typeInPre(pre, '\n')
+        else if (e.key === 'Tab') typeInPre(pre, '  ')
+        else return
+        e.preventDefault()
+        changed()
+      })
+
+      // Paste as plain text: keeps Google Docs / web page styling out of the markup.
+      ed.addEventListener('paste', (e) => {
+        e.preventDefault()
+        const text = e.clipboardData.getData('text/plain')
+        const pre = closest('PRE')
+        if (pre) typeInPre(pre, text)
+        else exec('insertText', text)
+        changed()
+      })
+
+      // ---------- widgets: buttons and drag-to-move ----------
+      ed.addEventListener('click', (e) => {
+        const act = e.target.dataset?.act
+        const fig = e.target.closest?.('.widget')
+        if (!act || !fig) return
+        if (act === 'up') fig.previousElementSibling?.before(fig)
+        if (act === 'down') fig.nextElementSibling?.after(fig)
+        if (act === 'remove' && confirm('Remove this widget from the post?')) fig.remove()
+        if (act === 'para') {
+          const p = newP()
+          fig.after(p)
+          caretIn(p)
+        }
+        changed()
+      })
+
+      let drag = null
+      const dropTarget = (y) => [...ed.children].find((c) => c !== drag && y < c.getBoundingClientRect().top + c.offsetHeight / 2)
+      const mark = (el) => {
+        ed.querySelector('.drop')?.classList.remove('drop')
+        el?.classList.add('drop')
+      }
+      ed.addEventListener('dragstart', (e) => {
+        const grip = e.target.closest?.('.grip')
+        if (!grip) return
+        drag = grip.closest('.widget')
+        e.dataTransfer.setData('text/plain', '')
+        ed.classList.add('dragging')
+      })
+      ed.addEventListener('dragover', (e) => {
+        if (!drag) return
+        e.preventDefault()
+        mark(dropTarget(e.clientY))
+      })
+      ed.addEventListener('drop', (e) => {
+        if (!drag) return
+        e.preventDefault()
+        ed.insertBefore(drag, dropTarget(e.clientY) ?? null)
+        changed()
+      })
+      ed.addEventListener('dragend', () => {
+        drag = null
+        ed.classList.remove('dragging')
+        mark()
+      })
+
+      // A widget's source changed and its built page has been rebuilt: show the new one.
+      import.meta.hot?.on('widgets-built', () => document.querySelectorAll('.widget iframe').forEach((f) => f.contentWindow.location.reload()))
+
+      // ---------- start ----------
+      exec('defaultParagraphSeparator', 'p')
+
+      if (location.hash === '#test') {
+        // Markup -> editor -> markup must come back identical. Nothing is loaded or saved in this mode.
+        const sample = [
+          '<a href="https://example.com/?a=1&amp;b=2">A link</a>’s <code>beforeLoad</code> and <strong>bold</strong>, <em>italic</em>, <del>old</del> <ins>new</ins>.\nSecond line of the same paragraph.',
+          '<h2>Heading</h2>',
+          'A paragraph.',
+          '<h3>Example</h3>',
+          '<pre><code class="language-typescript">const f = async () =&gt; {\n  return a &lt; b &amp;&amp; c;\n};</code></pre>',
+          '<div data-widget="levels-of-control"></div>',
+          '<blockquote>Quoted one.\n\nQuoted two.</blockquote>',
+          '<ul>\n<li>One</li>\n<li>Two <code>x</code></li>\n</ul>',
+          '<ol>\n<li>First</li>\n</ol>',
+          '<hr />',
+          '<img src="https://example.com/a.png" alt="An &quot;image&quot;" />',
+          '<pre><code>no language</code></pre>',
+          '<div data-widget="not-a-real-widget"></div>',
+        ].join('\n\n')
+        render(sample)
+        const got = toText()
+        const clean = !ed.querySelector('script') && !/onerror/.test(ed.innerHTML)
+        render('<script>1<\/script><img src="x" onerror="alert(1)"><p onclick="x">hi</p>')
+        const safe = !ed.querySelector('script, [onerror], [onclick]')
+        const ok = got === sample && clean && safe
+        document.title = ok ? 'PASS' : 'FAIL'
+        if (!ok) console.error('round trip mismatch', { expected: sample, got, safe })
+        status.textContent = `Self-test: ${document.title}`
+      } else {
+        try {
+          const r = await fetch('/__post')
+          if (!r.ok) throw new Error(r.status)
+          render(await r.text())
+          loaded = true
+        } catch {
+          status.className = 'bad'
+          status.textContent = 'Could not load the draft; nothing will be saved. Is `npm run dev` running?'
+        }
+      }
+    </script>
+  </body>
+</html>

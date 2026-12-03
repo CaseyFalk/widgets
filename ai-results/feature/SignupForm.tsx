@@ -1,249 +1,415 @@
-import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
-import './SignupForm.css'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 
-export type SignupValues = { email: string; password: string }
+const INK = '#111827'
+const MUTED = '#4b5563'
+const BORDER = '#6b7280'
+const ACCENT = '#1d4ed8'
+const ACCENT_HOVER = '#1e40af'
+const ERROR = '#b91c1c'
+const SUCCESS = '#15803d'
 
-type SignupFormProps = {
-  /** Creates the account. Reject to show the "try again" message. */
-  onSubmit: (values: SignupValues) => Promise<void>
-}
-
-type Status = 'idle' | 'pending' | 'failed' | 'success'
-
-// Unicode-aware, so "É" counts as uppercase and "٣" counts as a number.
 const PASSWORD_RULES = [
-  {
-    label: 'At least 8 characters',
-    fix: 'Use at least 8 characters',
-    isMet: (password: string) => [...password].length >= 8,
-  },
-  {
-    label: 'One uppercase letter',
-    fix: 'Add an uppercase letter',
-    isMet: (password: string) => /\p{Lu}/u.test(password),
-  },
-  {
-    label: 'One lowercase letter',
-    fix: 'Add a lowercase letter',
-    isMet: (password: string) => /\p{Ll}/u.test(password),
-  },
-  {
-    label: 'One number',
-    fix: 'Add a number',
-    isMet: (password: string) => /\p{Nd}/u.test(password),
-  },
+  { label: '8+ characters', isMet: (value: string) => [...value].length >= 8 },
+  { label: 'A letter', isMet: (value: string) => /\p{L}/u.test(value) },
+  { label: 'A number', isMet: (value: string) => /\p{N}/u.test(value) },
 ]
 
-function getEmailError(email: string) {
-  if (!email) return 'Enter your email address'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return 'Enter a valid email, like name@example.com'
+const REQUEST_TIMEOUT_MS = 15_000
+
+function getEmailError(email: string): string | null {
+  const trimmed = email.trim()
+  if (!trimmed) return 'Enter your email address.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    return 'Enter a valid email address, like name@example.com.'
   }
-  return ''
+  return null
 }
 
-// Names only the first unmet rule, so the message always fits on one line.
-function getPasswordError(password: string) {
-  if (!password) return 'Enter a password'
-  return PASSWORD_RULES.find((rule) => !rule.isMet(password))?.fix ?? ''
+function getPasswordError(password: string): string | null {
+  if (!password) return 'Enter a password.'
+  if (!PASSWORD_RULES.every((rule) => rule.isMet(password))) {
+    return "Password doesn't meet all requirements."
+  }
+  return null
 }
 
-// Defined once so React only calls it on mount, not on every re-render.
-function focusOnMount(element: HTMLElement | null) {
-  element?.focus()
+function getResponseErrorMessage(status: number): string {
+  if (status === 400 || status === 422) {
+    return "We couldn't create your account with those details. Check them and try again."
+  }
+  if (status === 429) return 'Too many attempts. Wait a moment and try again.'
+  return 'Something went wrong on our end. Please try again.'
 }
 
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" fill="currentColor" />
-      <path
-        d="M4.5 8.3 7 10.8l4.5-5"
-        fill="none"
-        stroke="var(--pine)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
+export default function SignupForm() {
+  const id = useId()
+  const emailRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
+  const successHeadingRef = useRef<HTMLHeadingElement>(null)
 
-function RingIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
-export default function SignupForm({ onSubmit }: SignupFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [passwordVisible, setPasswordVisible] = useState(false)
-  // Errors stay hidden until a field has been filled and left, or the form submitted.
-  const [emailChecked, setEmailChecked] = useState(false)
-  const [passwordChecked, setPasswordChecked] = useState(false)
-  const [status, setStatus] = useState<Status>('idle')
+  const [showPassword, setShowPassword] = useState(false)
+  const [touched, setTouched] = useState({ email: false, password: false })
+  const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null)
+  const [takenEmail, setTakenEmail] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
+  const [isSubmitHovered, setIsSubmitHovered] = useState(false)
 
-  const emailInput = useRef<HTMLInputElement>(null)
-  const passwordInput = useRef<HTMLInputElement>(null)
+  const isSubmitting = status === 'submitting'
+  const isSuccess = status === 'success'
 
-  const trimmedEmail = email.trim()
-  const emailError = emailChecked ? getEmailError(trimmedEmail) : ''
-  const passwordError = passwordChecked ? getPasswordError(password) : ''
-  const pending = status === 'pending'
+  useEffect(() => {
+    if (isSuccess) successHeadingRef.current?.focus()
+  }, [isSuccess])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const emailError =
+    getEmailError(email) ??
+    (email.trim() === takenEmail ? 'An account with this email already exists.' : null)
+  const passwordError = getPasswordError(password)
+  const visibleEmailError = touched.email ? emailError : null
+  const visiblePasswordError = touched.password ? passwordError : null
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (pending) return
+    if (isSubmitting) return
 
-    setEmailChecked(true)
-    setPasswordChecked(true)
-    setPasswordVisible(false)
+    setTouched({ email: true, password: true })
+    setFormError(null)
 
-    if (getEmailError(trimmedEmail)) {
-      emailInput.current?.focus()
+    if (emailError) {
+      emailRef.current?.focus()
       return
     }
-    if (getPasswordError(password)) {
-      passwordInput.current?.focus()
+    if (passwordError) {
+      passwordRef.current?.focus()
       return
     }
 
-    setStatus('pending')
+    const submittedEmail = email.trim()
+    setStatus('submitting')
+    setShowPassword(false)
+
     try {
-      await onSubmit({ email: trimmedEmail, password })
-      setStatus('success')
+      const response = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: submittedEmail, password }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
+
+      if (response.ok) {
+        setPassword('')
+        setStatus('success')
+        return
+      }
+
+      setStatus('idle')
+      if (response.status === 409) {
+        setTakenEmail(submittedEmail)
+        emailRef.current?.focus()
+      } else {
+        setFormError(getResponseErrorMessage(response.status))
+      }
     } catch {
-      setStatus('failed')
+      setStatus('idle')
+      setFormError("We couldn't reach the server. Check your connection and try again.")
     }
   }
 
-  if (status === 'success') {
+  if (isSuccess) {
     return (
-      <section className="signup signup--done">
-        <span className="signup__done-icon">
-          <CheckIcon />
-        </span>
-        <h1
-          className="signup__title"
-          tabIndex={-1}
-          ref={focusOnMount}
-          aria-describedby="signup-done-email"
-        >
+      <div style={rootStyle}>
+        <h1 ref={successHeadingRef} tabIndex={-1} style={{ ...headingStyle, outline: 'none' }}>
           Account created
         </h1>
-        <p className="signup__done-email" id="signup-done-email" title={trimmedEmail}>
-          Signed up as {trimmedEmail}
+        <p style={successTextStyle}>You're all set. Your account is registered to:</p>
+        <p style={successEmailStyle} title={email.trim()}>
+          {email.trim()}
         </p>
-      </section>
+      </div>
     )
   }
 
-  return (
-    <section className="signup" aria-labelledby="signup-title">
-      <div className="signup__panel">
-        <h1 className="signup__title" id="signup-title">
-          Create your account
-        </h1>
-        <div id="signup-password-rules">
-          <p className="signup__rules-title">Your password needs</p>
-          <ul className="signup__rules">
-            {PASSWORD_RULES.map((rule) => {
-              const met = rule.isMet(password)
-              const missing = !met && passwordChecked
-              return (
-                <li
-                  key={rule.label}
-                  className={`signup__rule${met ? ' is-met' : ''}${missing ? ' is-missing' : ''}`}
-                >
-                  {met ? <CheckIcon /> : <RingIcon />}
-                  {rule.label}
-                  <span className="signup__sr-only">{met ? ' (met)' : ' (not met)'}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </div>
+  const emailErrorId = `${id}-email-error`
+  const passwordRulesId = `${id}-password-rules`
+  const passwordErrorId = `${id}-password-error`
 
-      <form className="signup__form" aria-labelledby="signup-title" onSubmit={handleSubmit} noValidate>
-        <div className="signup__field">
-          <label htmlFor="signup-email">Email</label>
+  return (
+    <form noValidate onSubmit={handleSubmit} style={rootStyle}>
+      <h1 style={headingStyle}>Create your account</h1>
+
+      <div style={fieldsStyle}>
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor={`${id}-email`} style={labelStyle}>
+            Email
+          </label>
           <input
-            ref={emailInput}
-            id="signup-email"
-            name="email"
+            ref={emailRef}
+            id={`${id}-email`}
             type="email"
+            name="email"
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
             required
-            readOnly={pending}
+            readOnly={isSubmitting}
             value={email}
-            aria-invalid={Boolean(emailError)}
-            aria-describedby="signup-email-error"
+            aria-invalid={Boolean(visibleEmailError)}
+            aria-describedby={emailErrorId}
             onChange={(event) => {
               setEmail(event.target.value)
-              if (status === 'failed') setStatus('idle')
+              setFormError(null)
             }}
+            onFocus={() => setFocusedField('email')}
             onBlur={() => {
-              if (trimmedEmail) setEmailChecked(true)
+              setFocusedField(null)
+              if (email) setTouched((current) => ({ ...current, email: true }))
             }}
+            style={getInputStyle(Boolean(visibleEmailError), focusedField === 'email')}
           />
-          <p className="signup__error" id="signup-email-error" aria-live="polite">
-            {emailError}
-          </p>
+          <div style={messageAreaStyle}>
+            <div id={emailErrorId} aria-live="polite" style={errorTextStyle}>
+              {visibleEmailError}
+            </div>
+          </div>
         </div>
 
-        <div className="signup__field">
-          <label htmlFor="signup-password">Password</label>
-          <div className="signup__password">
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor={`${id}-password`} style={labelStyle}>
+            Password
+          </label>
+          <div style={{ position: 'relative' }}>
             <input
-              ref={passwordInput}
-              id="signup-password"
+              ref={passwordRef}
+              id={`${id}-password`}
+              type={showPassword ? 'text' : 'password'}
               name="password"
-              type={passwordVisible ? 'text' : 'password'}
               autoComplete="new-password"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
               required
-              readOnly={pending}
+              readOnly={isSubmitting}
               value={password}
-              aria-invalid={Boolean(passwordError)}
-              aria-describedby="signup-password-error signup-password-rules"
+              aria-invalid={Boolean(visiblePasswordError)}
+              aria-describedby={`${passwordRulesId} ${passwordErrorId}`}
               onChange={(event) => {
                 setPassword(event.target.value)
-                if (status === 'failed') setStatus('idle')
+                setFormError(null)
               }}
-              onBlur={() => {
-                if (password) setPasswordChecked(true)
+              onFocus={() => setFocusedField('password')}
+              onBlur={(event) => {
+                setFocusedField(null)
+                // Reaching for Show/Hide isn't leaving the field, so it shouldn't flag errors yet.
+                const isMovingToToggle = event.relatedTarget?.getAttribute('data-password-toggle')
+                if (password && !isMovingToToggle) {
+                  setTouched((current) => ({ ...current, password: true }))
+                }
+              }}
+              style={{
+                ...getInputStyle(Boolean(visiblePasswordError), focusedField === 'password'),
+                paddingRight: 64,
               }}
             />
             <button
-              className="signup__toggle"
               type="button"
-              aria-label={passwordVisible ? 'Hide password' : 'Show password'}
-              // Keeps focus in the input, so peeking doesn't count as leaving the field.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => setPasswordVisible((visible) => !visible)}
+              data-password-toggle="true"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((current) => !current)}
+              style={toggleStyle}
             >
-              {passwordVisible ? 'Hide' : 'Show'}
+              {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
-          <p className="signup__error" id="signup-password-error" aria-live="polite">
-            {passwordError}
-          </p>
+          <div style={messageAreaStyle}>
+            <ul id={passwordRulesId} style={rulesStyle}>
+              {PASSWORD_RULES.map((rule) => {
+                const isMet = rule.isMet(password)
+                const isFailing = !isMet && Boolean(visiblePasswordError)
+                return (
+                  <li
+                    key={rule.label}
+                    style={{ color: isMet ? SUCCESS : isFailing ? ERROR : MUTED, whiteSpace: 'nowrap' }}
+                  >
+                    <span aria-hidden="true">{isMet ? '✓' : isFailing ? '✕' : '○'} </span>
+                    {rule.label}
+                    <span style={visuallyHiddenStyle}>{isMet ? ' (met)' : ' (not met)'}</span>
+                  </li>
+                )
+              })}
+            </ul>
+            <div id={passwordErrorId} aria-live="polite" style={errorTextStyle}>
+              {visiblePasswordError}
+            </div>
+          </div>
         </div>
+      </div>
 
-        <button className="signup__submit" type="submit" aria-disabled={pending}>
-          {pending ? 'Creating account…' : 'Create account'}
+      <div style={footerStyle}>
+        <button
+          type="submit"
+          aria-disabled={isSubmitting}
+          onMouseEnter={() => setIsSubmitHovered(true)}
+          onMouseLeave={() => setIsSubmitHovered(false)}
+          style={{
+            ...submitStyle,
+            background: isSubmitHovered && !isSubmitting ? ACCENT_HOVER : ACCENT,
+            cursor: isSubmitting ? 'progress' : 'pointer',
+          }}
+        >
+          {isSubmitting ? 'Creating account…' : 'Create account'}
         </button>
-        <p className="signup__error signup__error--form" role="alert">
-          {status === 'failed' ? 'Couldn’t create your account. Please try again.' : ''}
-        </p>
-      </form>
-    </section>
+        <div role="alert" style={{ ...errorTextStyle, flex: '1 1 200px', minWidth: 0 }}>
+          {formError}
+        </div>
+      </div>
+    </form>
   )
+}
+
+function getInputStyle(isInvalid: boolean, isFocused: boolean): CSSProperties {
+  const color = isInvalid ? ERROR : ACCENT
+  return {
+    display: 'block',
+    boxSizing: 'border-box',
+    width: '100%',
+    height: 38,
+    padding: '0 10px',
+    border: `1px solid ${isInvalid ? ERROR : BORDER}`,
+    borderRadius: 6,
+    background: '#ffffff',
+    color: INK,
+    font: 'inherit',
+    fontSize: 16,
+    outline: isFocused ? `2px solid ${color}` : 'none',
+    outlineOffset: -1,
+  }
+}
+
+const rootStyle: CSSProperties = {
+  boxSizing: 'border-box',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  width: '100%',
+  minHeight: 254,
+  padding: '12px 24px',
+  background: '#ffffff',
+  color: INK,
+  colorScheme: 'light',
+  fontFamily:
+    'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+}
+
+const headingStyle: CSSProperties = {
+  margin: 0,
+  fontSize: 20,
+  lineHeight: '28px',
+  fontWeight: 650,
+}
+
+const fieldsStyle: CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+  columnGap: 16,
+  marginTop: 12,
+}
+
+const labelStyle: CSSProperties = {
+  display: 'block',
+  marginBottom: 4,
+  fontSize: 14,
+  lineHeight: '18px',
+  fontWeight: 600,
+}
+
+const messageAreaStyle: CSSProperties = {
+  minHeight: 34,
+  marginTop: 4,
+  fontSize: 13,
+  lineHeight: '17px',
+}
+
+const errorTextStyle: CSSProperties = {
+  color: ERROR,
+  fontSize: 13,
+  lineHeight: '17px',
+}
+
+const rulesStyle: CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  columnGap: 12,
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+}
+
+const visuallyHiddenStyle: CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  margin: -1,
+  padding: 0,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+}
+
+const toggleStyle: CSSProperties = {
+  position: 'absolute',
+  top: 1,
+  right: 1,
+  height: 36,
+  width: 56,
+  padding: 0,
+  border: 'none',
+  borderRadius: 5,
+  background: 'transparent',
+  color: ACCENT,
+  font: 'inherit',
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer',
+}
+
+const footerStyle: CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '8px 16px',
+  marginTop: 8,
+}
+
+const submitStyle: CSSProperties = {
+  flex: '0 0 auto',
+  width: 168,
+  height: 40,
+  padding: 0,
+  border: 'none',
+  borderRadius: 6,
+  color: '#ffffff',
+  font: 'inherit',
+  fontSize: 15,
+  fontWeight: 600,
+}
+
+const successTextStyle: CSSProperties = {
+  margin: '8px 0 0',
+  color: MUTED,
+  fontSize: 15,
+  lineHeight: '22px',
+}
+
+const successEmailStyle: CSSProperties = {
+  margin: '2px 0 0',
+  overflow: 'hidden',
+  fontSize: 15,
+  lineHeight: '22px',
+  fontWeight: 600,
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
 }
