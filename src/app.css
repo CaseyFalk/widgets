@@ -21,6 +21,13 @@
   box-sizing: border-box;
 }
 
+/* A widget's page never scrolls in its frame: the page embedding it makes the frame as tall as the widget (see
+   src/start.ts), and where it doesn't, a few px of empty space under a widget would otherwise bring up a scrollbar.
+   What doesn't fit a frame left too short is cut off. */
+html {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: none; /* the page a widget is embedded in shows through */

@@ -41,14 +41,26 @@
     width: 100%;
   }
   /* Behind the wall, upright; then out to where it is drawn, tipped over towards the open side, as if leaning
-     round the corner. It turns about the foot of the wall's edge (350, 182 in the drawing). */
+     round the corner. It turns about the foot of the wall's edge (350, 182 in the drawing).
+     Played as an animation with both ends spelled out, not as a transition between the two states: a transition
+     sets off from wherever the mascot happens to be drawn at that moment, so if that is ever not behind the wall
+     (its styles arriving late, say) it starts out in the open and only tips over. This always starts behind the
+     wall. Both ends are the same two steps, a shift and a turn, so every browser moves between them the same way. */
   .mascot {
     transform-origin: 350px 182px;
     transform: translateX(-190px);
-    transition: transform 3s cubic-bezier(0.3, 0, 0.5, 1); /* slow and steady: it creeps out */
   }
   .mascot.out {
     transform: rotate(14deg);
+    animation: lean 3s cubic-bezier(0.3, 0, 0.5, 1); /* slow and steady: it creeps out */
+  }
+  @keyframes lean {
+    from {
+      transform: translateX(-190px) rotate(0deg);
+    }
+    to {
+      transform: translateX(0) rotate(14deg);
+    }
   }
   /* Already out, for a reader who has asked for less motion. */
   @media (prefers-reduced-motion: reduce) {
